@@ -1,0 +1,47 @@
+- generic [active] [ref=e1]:
+  - generic: 正在程序化生成地球纹理与星系…
+  - generic [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]: 宇
+      - generic [ref=e7]:
+        - generic [ref=e8]: 星穹之歌 · 日地月系统
+        - generic [ref=e9]: 100% 程序化几何 / 纹理 / 生成音乐
+    - generic [ref=e10]:
+      - generic [ref=e11]:
+        - generic [ref=e12]: 帧率 FPS
+        - generic [ref=e13]: "60"
+      - generic [ref=e14]:
+        - generic [ref=e15]: DrawCall
+        - generic [ref=e16]: "0"
+      - generic [ref=e17]:
+        - generic [ref=e18]: 三角面数
+        - generic [ref=e19]: "0"
+  - generic [ref=e20]:
+    - generic [ref=e21]:
+      - generic [ref=e22]: 星际巡航控制台
+      - button "收起" [ref=e23] [cursor=pointer]
+    - generic [ref=e24]:
+      - generic [ref=e25]:
+        - generic [ref=e26]: 空灵宇宙音乐（Web Audio 程序化生成）
+        - generic [ref=e27]:
+          - button "开启空灵之音" [ref=e28] [cursor=pointer]
+          - generic [ref=e31]:
+            - generic [ref=e32]: 音量
+            - slider [ref=e33] [cursor=pointer]: "55"
+      - generic [ref=e34]:
+        - generic [ref=e35]: 视角焦点
+        - generic [ref=e36]:
+          - button "全景星系" [ref=e37] [cursor=pointer]
+          - button "炽烈太阳" [ref=e38] [cursor=pointer]
+          - button "蔚蓝地球" [ref=e39] [cursor=pointer]
+          - button "静谧月球" [ref=e40] [cursor=pointer]
+      - generic [ref=e41]:
+        - generic [ref=e42]: 运行控制
+        - generic [ref=e43]:
+          - button "1x 真实感慢速" [ref=e44] [cursor=pointer]
+          - button "4x 标准演示" [ref=e45] [cursor=pointer]
+          - button "12x 斗转星移" [ref=e46] [cursor=pointer]
+        - generic [ref=e47]:
+          - button "暂停运行" [ref=e48] [cursor=pointer]
+          - button "轨道线" [ref=e49] [cursor=pointer]
+      - generic [ref=e50]: 左键拖拽旋转 · 右键平移 · 滚轮缩放首次点击「开启空灵之音」后浏览器才会允许发声

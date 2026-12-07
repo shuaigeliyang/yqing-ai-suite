@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>清源社区 · AI 内容治理平台</title>
+<script src="vendor/vue.global.prod.js"></script>
+<script src="vendor/axios.min.js"></script>
+<script src="vendor/echarts.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #333; }
+  #app { display: flex; min-height: 100vh; }
+  .side { width: 200px; background: #1f2d3d; color: #cfd8e3; display: flex; flex-direction: column;
+          position: fixed; top: 0; bottom: 0; left: 0; }
+  .side .logo { padding: 18px 16px; font-size: 15px; font-weight: 600; color: #fff;
+                border-bottom: 1px solid #2d3d52; }
+  .side .logo small { display: block; font-size: 11px; color: #7f95ad; font-weight: 400; margin-top: 3px; }
+  .menu { flex: 1; padding: 10px 0; }
+  .mi { padding: 11px 20px; cursor: pointer; font-size: 13.5px; display: flex; gap: 9px; align-items: center;
+        border-left: 3px solid transparent; }
+  .mi:hover { background: #2d3d52; }
+  .mi.on { background: #2d3d52; color: #fff; border-left-color: #409eff; }
+  .side .foot { padding: 12px 16px; font-size: 11px; color: #7f95ad; border-top: 1px solid #2d3d52; cursor: pointer; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #67c23a; margin-right: 5px; }
+  .dot.off { background: #f56c6c; }
+  .main { flex: 1; margin-left: 200px; padding: 18px 22px; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .top h2 { font-size: 17px; color: #1f2d3d; }
+  .card { background: #fff; border-radius: 10px; padding: 16px 18px; margin-bottom: 16px;
+          box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .card h3 { font-size: 14px; color: #2e5395; margin-bottom: 12px; }
+  textarea { width: 100%; border: 1px solid #dcdfe6; border-radius: 8px; padding: 10px; font-size: 13.5px;
+             font-family: inherit; outline: none; resize: vertical; }
+  textarea:focus, input:focus { border-color: #409eff; }
+  input, select { border: 1px solid #dcdfe6; border-radius: 8px; padding: 8px 10px; font-size: 13px; outline: none; }
+  button { border: none; background: #409eff; color: #fff; border-radius: 8px; padding: 9px 18px;
+           cursor: pointer; font-size: 13.5px; }
+  button:disabled { background: #a0cfff; cursor: not-allowed; }
+  button.ghost { background: #fff; color: #606266; border: 1px solid #dcdfe6; }
+  button.green { background: #67c23a; } button.orange { background: #e6a23c; } button.red { background: #f56c6c; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: #fff; border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .kpi .v { font-size: 22px; font-weight: 700; color: #2e5395; }
+  .kpi .l { font-size: 12px; color: #909399; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid #ebeef5; text-align: left; }
+  th { color: #909399; font-weight: 500; white-space: nowrap; }
+  .tag { display: inline-block; padding: 1px 9px; border-radius: 3px; font-size: 12px; color: #fff; }
+  .HIGH, .REJECTED { background: #f56c6c; } .MID, .PENDING_REVIEW { background: #e6a23c; }
+  .LOW { background: #409eff; } .PUBLISHED { background: #67c23a; }
+  .PENDING { background: #409eff; } .PENDING_MANUAL { background: #9256d9; }
+  .CONFIRMED { background: #f56c6c; } .FALSE_ALARM { background: #909399; }
+  .ADMIN { background: #9256d9; } .AUDITOR { background: #409eff; }
+  .post { border-bottom: 1px solid #f0f2f5; padding: 12px 4px; }
+  .post .pt { font-size: 14.5px; font-weight: 600; color: #1f2d3d; margin-bottom: 4px; }
+  .post .pc { font-size: 13px; color: #555; line-height: 1.7; }
+  .post .pm { font-size: 11.5px; color: #a0a6ad; margin-top: 5px; }
+  .hint { margin-top: 10px; padding: 10px 14px; border-radius: 8px; font-size: 13px; }
+  .hint.ok { background: #f0f9eb; border: 1px solid #b3e19d; color: #529b2e; }
+  .hint.wait { background: #fdf6ec; border: 1px solid #f3d19e; color: #b88230; }
+  .chart { height: 280px; }
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .muted { color: #909399; font-size: 12px; }
+  .login-mask { position: fixed; inset: 0; background: #16222f; display: flex; align-items: center;
+                justify-content: center; z-index: 100; }
+  .login-box { width: 380px; background: #fff; border-radius: 14px; padding: 32px 36px;
+               box-shadow: 0 18px 60px rgba(0,0,0,.45); }
+  .login-box h2 { text-align: center; color: #1f2d3d; font-size: 18px; margin-bottom: 2px; }
+  .login-box .sub { text-align: center; font-size: 12px; color: #909399; margin-bottom: 16px; }
+  .login-box input { width: 100%; margin: 5px 0; padding: 10px; }
+  .login-box button { width: 100%; margin-top: 10px; padding: 11px; }
+  .login-err { color: #f56c6c; font-size: 12.5px; min-height: 18px; margin-top: 8px; }
+  .tabs { display: flex; margin-bottom: 12px; border-bottom: 2px solid #ebeef5; }
+  .tabs span { padding: 8px 18px; cursor: pointer; font-size: 13.5px; color: #909399;
+               border-bottom: 2px solid transparent; margin-bottom: -2px; }
+  .tabs span.on { color: #2e5395; border-bottom-color: #2e5395; font-weight: 600; }
+  .lnk { color: #409eff; text-decoration: none; font-size: 12px; cursor: pointer; }
+  .lnk:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 登录 / 注册 -->
+  <div v-if="!user" class="login-mask">
+    <div class="login-box">
+      <h2>🌊 清源社区</h2>
+      <div class="sub">AI 原生内容治理平台 · 发帖即审 · 人机协同</div>
+      <div class="tabs">
+        <span :class="{ on: loginTab === 'login' }" @click="loginTab = 'login'">登录</span>
+        <span :class="{ on: loginTab === 'reg' }" @click="loginTab = 'reg'">注册新账号</span>
+      </div>
+      <input v-model.trim="loginForm.username" placeholder="用户名（3~32位）" @keyup.enter="submitAuth">
+      <input v-model.trim="loginForm.password" type="password" placeholder="密码（6位以上）" @keyup.enter="submitAuth">
+      <button :disabled="authBusy" @click="submitAuth">{{ authBusy ? '处理中…' : (loginTab === 'login' ? '登 录（admin/auditor）' : '注 册 并 登 录') }}</button>
+      <div class="login-err">{{ authErr }}</div>
+    </div>
+  </div>
+
+  <template v-else>
+    <aside class="side">
+      <div class="logo">🌊 清源社区<small>AI 原生内容治理平台 · :8400</small></div>
+      <div class="menu">
+        <div v-for="m in visMenus" :key="m.key" :class="['mi', { on: view === m.key }]" @click="onNav(m.key)">
+          <span>{{ m.icon }}</span><span>{{ m.name }}</span>
+        </div>
+      </div>
+      <div class="foot">
+        <div><span class="dot" :class="{ off: !engineUp }"></span>AI 引擎 {{ engineUp ? '在线' : '离线（转人工）' }}</div>
+        <div style="margin-top:6px"><a href="http://127.0.0.1:8500" target="_blank" style="color:#9fc3ff">🫧 AI 工作流助手（日报中心）→</a></div>
+        <div style="margin-top:6px" @click="logout">{{ user }}（{{ role }}）· 退出</div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="top"><h2>{{ visMenus.find(m => m.key === view)?.name }}</h2>
+        <span class="muted">发帖即审管线：AI 初审 → 人机协同复核 → 治理决策</span></div>
+
+      <!-- 社区广场 -->
+      <div v-if="view === 'plaza'">
+        <div class="card">
+          <h3>内容广场（仅 AI 初审通过 + 人工放行的内容可见）</h3>
+          <div class="post" v-for="p in plazaPosts" :key="p.id">
+            <div class="pt">{{ p.title }}</div>
+            <div class="pc">{{ p.content }}</div>
+            <div class="pm">{{ p.author }} · 发布于 {{ (p.publishedAt || '').replace('T', ' ').slice(0, 16) }}</div>
+          </div>
+          <div v-if="!plazaPosts.length" class="muted" style="padding:14px 0">广场还空着——去「发布内容」发第一帖吧</div>
+        </div>
+        <div class="card" v-if="minePosts.length">
+          <h3>我的帖子（作者视角可见全部状态）</h3>
+          <table>
+            <thead><tr><th>标题</th><th>状态</th><th>驳回原因</th><th>时间</th></tr></thead>
+            <tbody>
+              <tr v-for="p in minePosts" :key="p.id">
+                <td>{{ p.title }}</td>
+                <td><span class="tag" :class="p.status">{{ statusZh(p.status) }}</span></td>
+                <td class="muted">{{ p.rejectReason || '—' }}</td>
+                <td class="muted">{{ (p.createdAt || '').replace('T', ' ').slice(0, 16) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 发布内容 -->
+      <div v-if="view === 'publish'">
+        <div class="card">
+          <h3>发布新内容 · 发帖即审（AI 初筛秒级路由：直接发布 / 提交人工复核）</h3>
+          <input v-model.trim="pubTitle" maxlength="100" placeholder="标题（100字内）"
+                 style="width:100%; margin-bottom:10px">
+          <textarea v-model="pubContent" rows="6" maxlength="2000"
+                    placeholder="正文（2000字内）。试试这几条：&#10;新社区第一帖，大家晚上好呀～&#10;XX品牌yyds，无脑冲就完了，家人们冲！&#10;不懂就问，为什么X地人素质都那么差"></textarea>
+          <div class="row" style="display:flex;gap:12px;margin-top:10px">
+            <button :disabled="pubBusy || !pubTitle.trim() || !pubContent.trim()" @click="publish">
+              {{ pubBusy ? 'AI 初审中…' : '发布' }}</button>
+            <span class="muted">发布后可在广场/我的帖子查看状态</span>
+          </div>
+          <div v-if="pubHint" :class="['hint', pubHintClass]">{{ pubHint }}</div>
+        </div>
+      </div>
+
+      <!-- 审核工作台 -->
+      <div v-if="view === 'review'">
+        <div class="card">
+          <h3>风险工单审核（确 认 风 险 → 帖子驳回 ｜ 判 误 报 → 帖子放行发布）</h3>
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+            <span class="muted" style="font-size:12px">租户过滤</span>
+            <input v-model.trim="ticketTenant" placeholder="租户编码（如 acme），空=全部" style="width:220px;padding:4px 8px;font-size:12px" @keyup.enter="loadTickets()">
+            <button class="green" style="padding:4px 10px;font-size:12px" @click="loadTickets()">过滤</button>
+            <span class="muted" style="font-size:12px">SaaS 租户的内容与工单按 source=saas:&lt;code&gt; 解析归属</span>
+          </div>
+          <div class="exports" style="display:flex;gap:14px;align-items:center;margin-bottom:8px">
+            <a class="lnk" @click="downloadCsv('/api/tickets/export?status=PENDING&days=30', 'tickets-pending.csv')">⬇ 待审核工单 CSV</a>
+            <a class="lnk" @click="downloadCsv('/api/tickets/export?days=30', 'tickets-30d.csv')">⬇ 全部工单 CSV（30 天）</a>
+            <a class="lnk" @click="downloadCsv('/api/reviews/export?days=90', 'reviews-90d.csv')">⬇ 复核台账 CSV（90 天）</a>
+            <span class="muted" style="font-size:12px">服务端生成 · UTF-8 BOM · Excel 直接打开（AUDITOR/ADMIN）</span>
+          </div>
+          <table>
+            <thead><tr><th>工单号</th><th>租户</th><th>风险</th><th>状态</th><th>动机</th><th>置信</th><th>内容</th><th>复核</th></tr></thead>
+            <tbody>
+              <tr v-for="t in tickets" :key="t.id">
+                <td class="muted">{{ t.ticketNo }}</td>
+                <td><span v-if="t.tenantCode" class="tag" style="background:#eef3fb;color:#409eff">{{ t.tenantCode }}</span><span v-else class="muted">平台</span></td>
+                <td><span class="tag" :class="t.riskLevel">{{ riskZh(t.riskLevel) }}</span><span v-if="t.spotCheck === 1" class="tag" style="background:#909399">抽检</span></td>
+                <td><span class="tag" :class="t.status">{{ statusZh(t.status) }}</span></td>
+                <td>{{ labelZh(t.contentId) }}</td>
+                <td>{{ confOf(t.contentId) }}</td>
+                <td class="muted" style="max-width:240px">{{ textOf(t.contentId).slice(0, 36) }}…</td>
+                <td v-if="t.status === 'PENDING' || t.status === 'PENDING_MANUAL'">
+                  <button class="green" @click="review(t.id, 'CONFIRM')">确认风险</button>
+                  <button class="orange" @click="review(t.id, 'FALSE_ALARM')">误报</button>
+                </td>
+                <td v-else class="muted">{{ t.reviewer }}</td>
+              </tr>
+              <tr v-if="!tickets.length"><td colspan="8" class="muted">没有待办工单</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h3>误报回流（对接算法语料管线）</h3>
+          <button class="orange" @click="exportMisjudge">导出误报样本 JSONL（仅 ADMIN）</button>
+          <pre v-if="corpusText" class="muted" style="background:#f5f7fa;padding:10px;margin-top:8px;font-size:12px;max-height:140px;overflow:auto">{{ corpusText }}</pre>
+        </div>
+      </div>
+
+      <!-- 数据大屏 -->
+      <div v-if="view === 'dashboard'">
+        <div class="kpis">
+          <div class="kpi"><div class="v">{{ stats.pending }}</div><div class="l">待审核工单</div></div>
+          <div class="kpi"><div class="v">{{ stats.spotCheck }}</div><div class="l">抽检待办（normal+深查）</div></div>
+          <div class="kpi"><div class="v">{{ stats.manual }}</div><div class="l">转人工积压</div></div>
+          <div class="kpi"><div class="v">{{ stats.misjudge }}</div><div class="l">误报回流样本</div></div>
+          <div class="kpi"><div class="v">{{ plazaCount }}</div><div class="l">广场可见内容</div></div>
+          <div class="kpi"><div class="v" :style="{ color: stats.engineUp ? '#67c23a' : '#f56c6c' }">
+            {{ stats.engineUp ? '在线' : '离线' }}</div><div class="l">AI 引擎状态</div></div>
+        </div>
+        <div class="card"><div class="charts">
+          <div id="chartLabel" class="chart"></div>
+          <div id="chartRisk" class="chart"></div>
+        </div></div>
+        <div class="card"><div id="chartTrend" class="chart" style="height:240px"></div></div>
+      </div>
+
+      <!-- 用户管理 -->
+      <div v-if="view === 'users'">
+        <div class="card">
+          <h3>用户管理（仅 ADMIN · RBAC 已落地：auditor 访问本接口返回 403）</h3>
+          <table>
+            <thead><tr><th>ID</th><th>用户名</th><th>角色</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr v-for="u in users" :key="u.id">
+                <td class="muted">{{ u.id }}</td>
+                <td>{{ u.username }}</td>
+                <td><span class="tag" :class="u.role">{{ u.role }}</span></td>
+                <td><span class="tag" :class="u.enabled ? 'PUBLISHED' : 'REJECTED'">{{ u.enabled ? '启用' : '禁用' }}</span></td>
+                <td>
+                  <button v-if="u.username !== 'admin'" class="ghost"
+                          @click="toggleRole(u)">{{ u.role === 'ADMIN' ? '降为审核员' : '升为管理员' }}</button>
+                  <button v-if="u.username !== 'admin'" :class="u.enabled ? 'red' : 'green'"
+                          @click="toggleEnabled(u)">{{ u.enabled ? '禁用' : '启用' }}</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <!-- 服务健康 -->
+      <div v-if="view === 'health'">
+        <div class="card">
+          <h3>服务健康 · 四服务编排全景（平台自探 + 引擎 / 日报 / 门禁逐个探活计时）</h3>
+          <div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+            <div class="kpi" v-for="s in services" :key="s.name">
+              <div class="v" :style="{ color: s.up ? '#67c23a' : '#f56c6c', fontSize: '16px' }">
+                <span class="dot" :class="{ off: !s.up }"></span>{{ s.up ? '在线' : '不可达' }}</div>
+              <div class="l" style="font-size:13px; color:#333; margin-top:6px"><b>{{ s.name }}</b></div>
+              <div class="l">{{ s.latencyMs >= 0 ? s.latencyMs + ' ms' : '—' }}</div>
+              <div class="l" style="word-break:break-all">{{ s.url }}</div>
+            </div>
+          </div>
+          <button class="ghost" @click="loadHealth">重新探活</button>
+          <span class="muted" style="margin-left:10px">任一服务不可达时：引擎挂→转人工降级；日报挂→仅少一个呈现层；门禁挂→不影响线上</span>
+        </div>
+      </div>
+
+      <!-- 操作日志 -->
+      <div v-if="view === 'logs'">
+        <div class="card">
+          <h3>操作日志 · 复核审计留痕（谁在何时对哪张工单做了什么 · 仅 ADMIN）</h3>
+          <table>
+            <thead><tr><th>ID</th><th>时间</th><th>操作人</th><th>动作</th><th>工单ID</th><th>备注</th></tr></thead>
+            <tbody>
+              <tr v-for="l in logRows" :key="l.id">
+                <td class="muted">{{ l.id }}</td>
+                <td class="muted">{{ (l.createdAt || '').replace('T', ' ').slice(0, 19) }}</td>
+                <td>{{ l.reviewer }}</td>
+                <td><span class="tag" :class="l.action === 'CONFIRM' ? 'CONFIRMED' : 'FALSE_ALARM'">
+                  {{ l.action === 'CONFIRM' ? '确认风险' : '判误报' }}</span></td>
+                <td class="muted">#{{ l.ticketId }}</td>
+                <td class="muted">{{ l.comment || '—' }}</td>
+              </tr>
+              <tr v-if="!logRows.length"><td colspan="6" class="muted">暂无审计记录</td></tr>
+            </tbody>
+          </table>
+          <div class="pager" style="display:flex;gap:8px;margin-top:10px">
+            <button class="ghost" :disabled="logPage <= 1" @click="loadLogs(logPage - 1)">上一页</button>
+            <span class="muted">第 {{ logPage }} / {{ Math.max(1, Math.ceil(logTotal / 15)) }} 页 · 共 {{ logTotal }} 条</span>
+            <button class="ghost" :disabled="logPage >= Math.ceil(logTotal / 15)" @click="loadLogs(logPage + 1)">下一页</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+</div>
+<script>
+const { createApp, ref, nextTick } = Vue;
+let TOKEN = sessionStorage.getItem('yq_token') || '';
+const api = axios.create({ baseURL: 'http://127.0.0.1:8400', timeout: 60000 });
+api.interceptors.request.use(cfg => { cfg.headers['Authorization'] = 'Bearer ' + TOKEN; return cfg; });
+
+createApp({
+  setup() {
+    // ---- 认证 ----
+    const user = ref(sessionStorage.getItem('yq_user') || '');
+    const role = ref(sessionStorage.getItem('yq_role') || '');
+    const loginTab = ref('login');
+    const loginForm = ref({ username: '', password: '' });
+    const authErr = ref(''), authBusy = ref(false);
+    async function submitAuth() {
+      authBusy.value = true; authErr.value = '';
+      const path = loginTab.value === 'login' ? '/api/auth/login' : '/api/auth/register';
+      try {
+        const r = (await api.post(path, loginForm.value)).data;
+        if (r.code !== 0) { authErr.value = r.msg; return; }
+        TOKEN = r.data.token;
+        sessionStorage.setItem('yq_token', TOKEN);
+        user.value = r.data.username; role.value = r.data.role;
+        sessionStorage.setItem('yq_user', user.value); sessionStorage.setItem('yq_role', role.value);
+        boot();
+      } catch (e) { authErr.value = '请求失败：' + e.message; }
+      authBusy.value = false;
+    }
+    function logout() { sessionStorage.clear(); location.reload(); }
+
+    // ---- 导航 ----
+    const menus = [
+      { key: 'plaza', icon: '🏠', name: '社区广场', admin: false },
+      { key: 'publish', icon: '✍', name: '发布内容', admin: false },
+      { key: 'review', icon: '🗂', name: '审核工作台', admin: false },
+      { key: 'dashboard', icon: '📊', name: '数据大屏', admin: false },
+      { key: 'health', icon: '🩺', name: '服务健康', admin: false },
+      { key: 'logs', icon: '📜', name: '操作日志', admin: true },
+      { key: 'users', icon: '👥', name: '用户管理', admin: true },
+    ];
+    const view = ref('plaza');
+    const engineUp = ref(false);
+    const visMenus = ref(menus);
+    function onNav(k) {
+      view.value = k;
+      if (k === 'dashboard') { loadStats(); }
+      if (k === 'health') { loadHealth(); }
+      if (k === 'users') { loadUsers(); }      // 进入用户管理时取数（此前漏了，页面一直为空）
+      if (k === 'logs') { loadLogs(1); }
+    }
+
+    // ---- 广场/我的 ----
+    const plazaPosts = ref([]), minePosts = ref([]), plazaCount = ref(0);
+    async function loadPlaza() {
+      const [p, m] = await Promise.all([api.get('/api/posts/plaza'), api.get('/api/posts/mine')]);
+      plazaPosts.value = p.data.data; minePosts.value = m.data.data;
+      plazaCount.value = p.data.data.length;
+    }
+
+    // ---- 发布 ----
+    const pubTitle = ref(''), pubContent = ref(''), pubBusy = ref(false);
+    const pubHint = ref(''), pubHintClass = ref('ok');
+    async function publish() {
+      pubBusy.value = true; pubHint.value = '';
+      try {
+        const r = (await api.post('/api/posts', { title: pubTitle.value, content: pubContent.value })).data;
+        if (r.code !== 0) { pubHint.value = '发布失败：' + r.msg; pubHintClass.value = 'wait'; return; }
+        pubHint.value = r.data.userHint;
+        pubHintClass.value = r.data.postStatus === 'PUBLISHED' ? 'ok' : 'wait';
+        pubTitle.value = ''; pubContent.value = '';
+        loadPlaza();
+      } catch (e) { pubHint.value = '请求失败：' + e.message; pubHintClass.value = 'wait'; }
+      pubBusy.value = false;
+    }
+
+    // ---- 审核 ----
+    const tickets = ref([]), contents = ref({}), corpusText = ref(''), ticketTenant = ref('');
+    async function loadTickets() {
+      const r = (await api.get('/api/tickets', { params: { size: 20, tenant: ticketTenant.value || undefined } })).data;
+      tickets.value = r.data.records;
+      for (const t of tickets.value) {
+        if (!contents.value[t.contentId]) {
+          const c = (await api.get(`/api/tickets/${t.id}/content?contentId=${t.contentId}`)).data;
+          if (c.data.content) contents.value[t.contentId] = c.data.content;
+        }
+      }
+    }
+    async function review(id, action) {
+      const comment = action === 'FALSE_ALARM' ? prompt('误报原因（回流语料备注）') || '' : '';
+      const trueLabel = prompt('真实标签（回流回归评测集的金标；留空=默认：误报→normal，确认→引擎标签）\n可选：normal / hotblood / instigator / baiter / shill / falseflag', '') || '';
+      await api.post(`/api/tickets/${id}/review`, { action, comment, trueLabel: trueLabel.trim() });
+      await Promise.all([loadTickets(), loadPlaza()]);
+    }
+    async function exportMisjudge() {
+      try {
+        const r = (await api.get('/api/corpus/misjudged')).data;
+        corpusText.value = (r.data || []).map(x => JSON.stringify(x)).join('\n') || '（暂无误报样本）';
+      } catch (e) { corpusText.value = '导出失败：' + (e.response?.status === 403 ? '需要 ADMIN 角色' : e.message); }
+    }
+    // CSV 下载：带 Authorization 头拉 blob（<a href> 直接点带不了 token），再触发浏览器保存
+    async function downloadCsv(path, name) {
+      try {
+        const resp = await api.get(path, { responseType: 'blob' });
+        const url = URL.createObjectURL(new Blob([resp.data], { type: 'text/csv;charset=utf-8' }));
+        const a = document.createElement('a'); a.href = url; a.download = name; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      } catch (e) { alert('导出失败：' + (e.response?.status === 403 ? '需要 AUDITOR/ADMIN 角色' : e.message)); }
+    }
+    const textOf = cid => (contents.value[cid] || {}).text || '';
+    const labelZh = cid => (contents.value[cid] || {}).engineLabelZh || '转人工';
+    const confOf = cid => (contents.value[cid] || {}).engineConfidence ?? '-';
+    const riskZh = l => ({ HIGH: '高', MID: '中', LOW: '低' }[l] || l);
+    const statusZh = s => ({ PENDING: '待审核', PENDING_MANUAL: '转人工', CONFIRMED: '已确认风险',
+                             FALSE_ALARM: '已判误报', PUBLISHED: '已发布', PENDING_REVIEW: '审核中',
+                             REJECTED: '已驳回' }[s] || s);
+
+    // ---- 大屏 ----
+    const stats = ref({ pending: '-', manual: '-', misjudge: '-', spotCheck: '-', engineUp: false });
+    async function loadStats() {
+      const r = (await api.get('/api/stats/overview')).data;
+      stats.value = r.data;
+      engineUp.value = !!r.data.engineUp;
+      await nextTick();
+      if (document.getElementById('chartLabel')) drawCharts();   // 仅大屏可见时画图
+    }
+    function drawCharts() {
+      const labelDist = stats.value.labelDist || {};
+      echarts.init(document.getElementById('chartLabel')).setOption({
+        title: { text: '动机分类分布（近7天）', left: 'center', textStyle: { fontSize: 13 } },
+        tooltip: {},
+        xAxis: { type: 'category', data: Object.keys(labelDist), axisLabel: { rotate: 30 } },
+        yAxis: { type: 'value' },
+        series: [{ type: 'bar', data: Object.values(labelDist), itemStyle: { color: '#409eff' } }],
+      });
+      const risk = stats.value.riskDist || {};
+      echarts.init(document.getElementById('chartRisk')).setOption({
+        title: { text: '待办风险等级', left: 'center', textStyle: { fontSize: 13 } },
+        tooltip: {},
+        series: [{ type: 'pie', radius: ['35%', '65%'],
+                   data: Object.entries(risk).map(([k, v]) => ({ name: riskZh(k), value: v })) }],
+      });
+      echarts.init(document.getElementById('chartTrend')).setOption({
+        title: { text: '近 7 日检测量趋势', left: 'center', textStyle: { fontSize: 13 } },
+        tooltip: {},
+        xAxis: { type: 'category', data: stats.value.trendDates },
+        yAxis: { type: 'value', minInterval: 1 },
+        series: [{ type: 'line', smooth: true, areaStyle: {}, data: stats.value.trendCounts }],
+      });
+    }
+
+    // ---- 用户管理 ----
+    const users = ref([]);
+    async function loadUsers() {
+      if (role.value !== 'ADMIN') return;
+      const r = (await api.get('/api/auth/users')).data;
+      users.value = r.data || [];
+    }
+    async function toggleRole(u) {
+      await api.put(`/api/auth/users/${u.id}/role`, { role: u.role === 'ADMIN' ? 'AUDITOR' : 'ADMIN' });
+      loadUsers();
+    }
+    async function toggleEnabled(u) {
+      await api.put(`/api/auth/users/${u.id}/enabled`, { enabled: u.enabled ? 0 : 1 });
+      loadUsers();
+    }
+
+    // ---- 服务健康 / 操作日志 ----
+    const services = ref([]);
+    async function loadHealth() {
+      const r = (await api.get('/api/system/health')).data;
+      services.value = r.data || [];
+    }
+    const logRows = ref([]), logTotal = ref(0), logPage = ref(1);
+    async function loadLogs(p) {
+      const r = (await api.get('/api/system/audit-logs', { params: { page: p, size: 15 } })).data;
+      logRows.value = r.data.rows; logTotal.value = r.data.total; logPage.value = p;
+    }
+
+    function boot() {
+      visMenus.value = menus.filter(m => !m.admin || role.value === 'ADMIN');
+      loadPlaza(); loadTickets(); loadStats();   // 引擎状态灯全局可用
+    }
+    if (user.value) boot();
+
+    return { user, role, loginTab, loginForm, authErr, authBusy, submitAuth, logout,
+             menus, visMenus, view, onNav, engineUp,
+             plazaPosts, minePosts, plazaCount, loadPlaza,
+             pubTitle, pubContent, pubBusy, pubHint, pubHintClass, publish,
+             tickets, contents, corpusText, loadTickets, review, exportMisjudge, downloadCsv, ticketTenant,
+             textOf, labelZh, confOf, riskZh, statusZh,
+             stats, loadStats, users, loadUsers, toggleRole, toggleEnabled,
+             services, loadHealth, logRows, logTotal, logPage, loadLogs };
+  },
+}).mount('#app');
+</script>
+</body>
+</html>

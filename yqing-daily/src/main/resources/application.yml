@@ -1,0 +1,76 @@
+server:
+  port: 8500
+
+spring:
+  application:
+    name: yqing-daily
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/yqing_daily?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: "${MYSQL_PASSWORD:}"   # 凭证出库：由启动脚本 secrets.local.bat 注入
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          no-cache: true   # SB3.2 reproducible build 把 Last-Modified 定格在 1980，无此配置浏览器会启发式缓存数年（改前端不生效）
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+
+# 上游：舆情业务管理平台（服务账号 = 最小权限 auditor 角色）
+platform:
+  base-url: http://127.0.0.1:8400
+  username: auditor
+  password: "${PLATFORM_AUDITOR_PASSWORD:}"   # 凭证出库：服务账号口令同样不入库
+
+# GLM 大模型（日报撰写；与项目①/② 同一智谱账号）
+glm:
+  base-url: https://open.bigmodel.cn/api/paas/v4
+  api-key: ${ZHIPUAI_API_KEY:}
+  model: ${ZHIPUAI_MODEL:glm-5.3-flash}
+  temperature: 0.3
+
+report:
+  cron: "0 0 8 * * ?"     # 每日 08:00 定时生成
+  output-dir: reports      # Markdown 落盘目录
+  window-hours: 24         # 统计窗口
+
+# 预警规则阈值（演示环境调低；生产按基线动态计算）
+alert:
+  high-spike-threshold: 1        # 24h 内 HIGH 工单数
+  manual-backlog-threshold: 2    # 转人工积压数
+  misjudge-threshold: 1          # 误报标记数（触发语料回流提醒）
+
+# 告警通知渠道（默认关闭：关闭时不注册 WebhookChannel，行为与升级前完全一致）
+notify:
+  webhook:
+    enable: false
+    url: ""
+    secret: ""          # 可选：非空时对报文做 HMAC-SHA256 签名（X-YQ-Timestamp / X-YQ-Signature）
+
+# ---- AI 工作流助手（assistant 模块）----
+# 直连检测引擎：健康自检 / 策略 / 逐类成绩单 / 历史；admin-token 非空才能下发策略（与引擎 .env 的 ENGINE_ADMIN_TOKEN 一致）
+engine:
+  base-url: http://127.0.0.1:8300
+  admin-token: ${ENGINE_ADMIN_TOKEN:}
+# 直连回归门禁：报告台账 / 异步任务 / 质量证据 / 金标回流
+regress:
+  base-url: http://127.0.0.1:8600
+# 清源云控制面（可选）：未配置管理令牌时「租户用量报表 / 飞轮同步」在小助手里显示未接入
+cloud:
+  base-url: http://127.0.0.1:8700
+  admin-token: ${CLOUD_ADMIN_TOKEN:}
+assistant:
+  max-steps: 5               # 单轮对话最多工具调用步数
+  history-turns: 6           # 会话记忆保留轮数
+  export-dir: reports/exports
+  batch-max: 50              # 单次批量送检上限
+  job-timeout-seconds: 600   # 异步任务（跑门禁等）轮询上限
+  upload-max: 500            # 上传文件最多解析条数
+  threshold-store: data/alert-thresholds.json   # 运行时调整的预警阈值落盘位置
+
+spring.servlet.multipart:
+  max-file-size: 5MB
+  max-request-size: 6MB

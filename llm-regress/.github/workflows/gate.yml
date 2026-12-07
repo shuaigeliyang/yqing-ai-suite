@@ -1,0 +1,89 @@
+# 质量门禁 CI：PR 冒烟（零成本）+ nightly 全量回归（退化 exit 1 阻断）
+#
+# 前置（建仓后配置）：
+#   1. SIBLING_REPO 下方默认名 = 同 owner 下的兄弟仓（项目① 检测引擎），私有仓跨仓拉取需要：
+#      secrets.SIBLING_TOKEN = 具 repo 读权限的 PAT
+#   2. secrets.ZHIPUAI_API_KEY = 智谱 Key（仅 nightly 全量用，LLM-as-judge + RAG 被测）
+#   3. PR 冒烟 TARGET=svm 零成本秒回，不需要任何密钥
+name: quality-gate
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+  schedule:
+    - cron: '0 18 * * *'   # UTC 18:00 = 北京时间 02:00 · nightly
+
+env:
+  SIBLING_REPO: rumor-detection-engine   # 项目① 检测引擎的 GitHub 英文仓名（同 owner 私有仓）
+
+jobs:
+  # ---------- PR / push：零成本冒烟（SVM 被测毫秒级，不动基线） ----------
+  pr-smoke:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout sibling engine repo
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/${{ env.SIBLING_REPO }}
+          ref: main
+          token: ${{ secrets.SIBLING_TOKEN }}
+          path: engine   # 适配器按 ../<兄弟仓目录> 定位，与工作区同级摆放
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install deps
+        run: |
+          pip install -r requirements.txt
+          pip install -r engine/requirements.txt
+
+      - name: PR smoke (TARGET=svm, zero cost, no baseline diff)
+        env:
+          TARGET: svm
+        run: python runner.py --suite motive --limit 5 --no-diff
+
+  # ---------- nightly：全量回归（RAG 被测 + 规则判分），退化即红灯 ----------
+  nightly-full:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Checkout sibling engine repo
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/${{ env.SIBLING_REPO }}
+          ref: main
+          token: ${{ secrets.SIBLING_TOKEN }}
+          path: engine
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install deps
+        run: |
+          pip install -r requirements.txt
+          pip install -r engine/requirements.txt
+
+      - name: Install Ollama + dmeta embedding model
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          ollama serve > /dev/null 2>&1 &
+          sleep 5
+          ollama pull shaw/dmeta-embedding-zh
+
+      - name: Nightly full regression (TARGET=rag; degradation exits 1 = red build)
+        env:
+          TARGET: rag
+          ZHIPUAI_API_KEY: ${{ secrets.ZHIPUAI_API_KEY }}
+        run: python runner.py --suite motive

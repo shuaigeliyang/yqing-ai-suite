@@ -1,0 +1,36 @@
+- generic [ref=f5e1]:
+  - generic [ref=f5e4]:
+    - generic [ref=f5e5]:
+      - generic [ref=f5e6]: 殿
+      - generic [ref=f5e7]:
+        - generic [ref=f5e8]: 太和殿 · 皇家宫阙
+        - generic [ref=f5e9]: 100% 程序化几何与纹理
+    - generic [ref=f5e10]:
+      - generic [ref=f5e11]:
+        - generic [ref=f5e12]: 帧率 FPS
+        - generic [ref=f5e13]: "77"
+      - generic [ref=f5e14]:
+        - generic [ref=f5e15]: DrawCall
+        - generic [ref=f5e16]: "209"
+      - generic [ref=f5e17]:
+        - generic [ref=f5e18]: 三角面数
+        - generic [ref=f5e19]: 172.2k
+  - generic [ref=f5e20]:
+    - generic [ref=f5e21]:
+      - generic [ref=f5e22]: 游览与天时控制
+      - button "收起" [ref=f5e23] [cursor=pointer]
+    - generic [ref=f5e24]:
+      - generic [ref=f5e25]:
+        - generic [ref=f5e26]: 天时氛围
+        - generic [ref=f5e27]:
+          - button "正午烈日" [ref=f5e28] [cursor=pointer]
+          - button "黄金黄昏" [ref=f5e30] [cursor=pointer]
+          - button "宫灯夜色" [ref=f5e32] [cursor=pointer]
+      - generic [ref=f5e34]:
+        - generic [ref=f5e35]: 巡游机位
+        - generic [ref=f5e36]:
+          - button "全景俯瞰" [ref=f5e37] [cursor=pointer]
+          - button "丹陛仰视" [active] [ref=f5e38] [cursor=pointer]
+          - button "飞檐特写" [ref=f5e39] [cursor=pointer]
+          - button "廊下视角" [ref=f5e40] [cursor=pointer]
+      - generic [ref=f5e41]: 左键拖拽旋转 · 右键平移 · 滚轮缩放

@@ -1,0 +1,18 @@
+# --- secrets / credentials（永不入库）---
+.env
+*.token
+secrets.local.bat
+
+# --- build output ---
+target/
+
+# --- runtime / generated ---
+*.log
+*.err
+reports/
+data/
+logs/
+
+# --- OS junk ---
+Thumbs.db
+.DS_Store

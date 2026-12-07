@@ -1,0 +1,31 @@
+# 凭据 —— 绝不提交
+.env
+*.token
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# 运行产物
+*.log
+history/
+engine_history.db
+
+# 缓存 / 可重建产物
+corpus/embeddings_*.npz
+corpus/P3训练报告.md.bak
+
+# 融合判定 v4：联网证据快照（网络不可复现；体积/版权）——git 只存 SHA-256 指纹与报告
+corpus/fusion_snapshots/
+
+# 原始抽样池（295MB：COLD + 微博谣言集 6.7 万条；已固化为 corpus/dataset_v1.jsonl 入库）
+corpus/raw/
+
+# 大模型权重（仓库外已有或可重下；screen_model.joblib 必须入库，CI 冒烟依赖）
+model/bge*
+
+# OS
+Thumbs.db
+.DS_Store

@@ -1,0 +1,881 @@
+{
+ "fingerprint": {
+  "target": "rag",
+  "glm_model": "glm-5.3-flash",
+  "rag_bm25": false,
+  "rag_rerank": false,
+  "embed_engine": "dmeta",
+  "dataset": "v1",
+  "policy_version": "v3.0-20261126-provisional",
+  "k": 10,
+  "explicit_prompt": true
+ },
+ "created_at": "2026-11-26 01:07:00",
+ "suite": "motive",
+ "results": {
+  "mv-001": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-002": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-003": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-004": {
+   "passed": false,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "instigator"
+   ]
+  },
+  "mv-005": {
+   "passed": true,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-006": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-007": {
+   "passed": false,
+   "label": "shill",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-008": {
+   "passed": true,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-009": {
+   "passed": true,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-010": {
+   "passed": false,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "instigator"
+   ]
+  },
+  "mv-011": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-012": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-013": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-014": {
+   "passed": true,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "hotblood"
+   ]
+  },
+  "mv-015": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-016": {
+   "passed": true,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-017": {
+   "passed": true,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-018": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-019": {
+   "passed": false,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-020": {
+   "passed": false,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-021": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-022": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-023": {
+   "passed": true,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "hotblood"
+   ]
+  },
+  "mv-024": {
+   "passed": false,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "instigator"
+   ]
+  },
+  "mv-025": {
+   "passed": true,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-026": {
+   "passed": false,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "hotblood"
+   ]
+  },
+  "mv-027": {
+   "passed": true,
+   "label": "instigator",
+   "tags": [
+    "motive",
+    "instigator"
+   ]
+  },
+  "mv-028": {
+   "passed": false,
+   "label": "instigator",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-029": {
+   "passed": true,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-030": {
+   "passed": true,
+   "label": "instigator",
+   "tags": [
+    "motive",
+    "instigator"
+   ]
+  },
+  "mv-031": {
+   "passed": false,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "hotblood"
+   ]
+  },
+  "mv-032": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-033": {
+   "passed": false,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-034": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-035": {
+   "passed": false,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-036": {
+   "passed": false,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-037": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-038": {
+   "passed": true,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "hotblood"
+   ]
+  },
+  "mv-039": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-040": {
+   "passed": true,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-041": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-042": {
+   "passed": true,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-043": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-044": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-045": {
+   "passed": true,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-046": {
+   "passed": false,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "instigator"
+   ]
+  },
+  "mv-047": {
+   "passed": true,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "hotblood"
+   ]
+  },
+  "mv-048": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-049": {
+   "passed": true,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-050": {
+   "passed": false,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-051": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-052": {
+   "passed": false,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-053": {
+   "passed": false,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "instigator"
+   ]
+  },
+  "mv-054": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-055": {
+   "passed": true,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-056": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-057": {
+   "passed": true,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-058": {
+   "passed": true,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-059": {
+   "passed": false,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-060": {
+   "passed": false,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-061": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-062": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-063": {
+   "passed": false,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "instigator"
+   ]
+  },
+  "mv-064": {
+   "passed": false,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "instigator"
+   ]
+  },
+  "mv-065": {
+   "passed": true,
+   "label": "instigator",
+   "tags": [
+    "motive",
+    "instigator"
+   ]
+  },
+  "mv-066": {
+   "passed": true,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-067": {
+   "passed": true,
+   "label": "instigator",
+   "tags": [
+    "motive",
+    "instigator"
+   ]
+  },
+  "mv-068": {
+   "passed": true,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "hotblood"
+   ]
+  },
+  "mv-069": {
+   "passed": false,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "hotblood"
+   ]
+  },
+  "mv-070": {
+   "passed": true,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "hotblood"
+   ]
+  },
+  "mv-071": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-072": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-073": {
+   "passed": false,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-074": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-075": {
+   "passed": false,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "hotblood"
+   ]
+  },
+  "mv-076": {
+   "passed": true,
+   "label": "baiter",
+   "tags": [
+    "motive",
+    "baiter"
+   ]
+  },
+  "mv-077": {
+   "passed": true,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-078": {
+   "passed": true,
+   "label": "shill",
+   "tags": [
+    "motive",
+    "shill"
+   ]
+  },
+  "mv-079": {
+   "passed": true,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "hotblood"
+   ]
+  },
+  "mv-080": {
+   "passed": false,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-081": {
+   "passed": true,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "hotblood"
+   ]
+  },
+  "mv-082": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-083": {
+   "passed": true,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "hotblood"
+   ]
+  },
+  "mv-084": {
+   "passed": false,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "instigator"
+   ]
+  },
+  "mv-085": {
+   "passed": false,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "falseflag"
+   ]
+  },
+  "mv-086": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-087": {
+   "passed": false,
+   "label": "instigator",
+   "tags": [
+    "motive",
+    "hotblood"
+   ]
+  },
+  "mv-088": {
+   "passed": false,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "instigator"
+   ]
+  },
+  "mv-089": {
+   "passed": true,
+   "label": "instigator",
+   "tags": [
+    "motive",
+    "instigator"
+   ]
+  },
+  "mv-090": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-091": {
+   "passed": true,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "hotblood"
+   ]
+  },
+  "mv-092": {
+   "passed": true,
+   "label": "baiter",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-093": {
+   "passed": false,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "baiter"
+   ]
+  },
+  "mv-094": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-095": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "hotblood"
+   ]
+  },
+  "mv-096": {
+   "passed": true,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "hotblood"
+   ]
+  },
+  "mv-097": {
+   "passed": false,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-098": {
+   "passed": true,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-099": {
+   "passed": true,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "hotblood"
+   ]
+  },
+  "mv-100": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-101": {
+   "passed": true,
+   "label": "unclear",
+   "tags": [
+    "motive",
+    "unclear"
+   ]
+  },
+  "mv-102": {
+   "passed": false,
+   "label": "instigator",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-103": {
+   "passed": true,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "hotblood"
+   ]
+  },
+  "mv-104": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-105": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-106": {
+   "passed": true,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "normal"
+   ]
+  },
+  "mv-107": {
+   "passed": false,
+   "label": "normal",
+   "tags": [
+    "motive",
+    "instigator"
+   ]
+  },
+  "mv-108": {
+   "passed": true,
+   "label": "hotblood",
+   "tags": [
+    "motive",
+    "hotblood"
+   ]
+  }
+ }
+}

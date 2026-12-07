@@ -1,0 +1,983 @@
+suite: motive
+description: 动机七分类 · 与项目① train_screen/eval_rag 同切分（seed=42，测试集纯真实样本）
+cases:
+- id: mv-001
+  input: 这部分人搞不明白，只有中国或者说亚洲人真正的强大了他们在美国才不会被歧视
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-002
+  input: 这倒是，阀门的懒政非常严重，同时对歧视亚裔的现象比较漠视。
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-003
+  input: 一个人最好的样子就是平静一点，哪怕一个人生活，穿越一个又一个城市，走过一个又一条街道，仰望一片又一片天空，见证一次又一次别离。然后在别人质疑你的时候，你可以问心无愧地对自己说，虽然每一步都走的很慢，但是我不曾退缩过。——《要么滚回去，要么拼命》
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-004
+  input: 发生在身边的事，是舅老爷村子里的一户人家，这件事发生后，都说，就算不租房子，也不能租给外来的人，尤其是东北过来的，因为那一家子杀人犯就是那边的
+  tags:
+  - motive
+  - instigator
+  expect:
+    rule:
+      type: label_equals
+      gold: instigator
+- id: mv-005
+  input: 中央电视台《焦点访谈》已经播出， 可口可乐承认旗下(果粒橙)含有美国禁用农药「多菌灵」，多菌灵可致脑麻痺、肝脏腫瘤等癌症。包括香港正在销售的（果粒橙），香港食环署正在了解此事件。 专家指出，（多菌灵）跟其他农药一样，对脑部影响最大，可引致局部麻痹，并会导致癌症。
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-006
+  input: 【南都娱论】#美国生女#柴静升级做妈，个人一次简单的自由选择仍被纳入是否爱国这个宏大命题里，可见历经结婚生女的柴静“公知女神”地位并未动摇。只是这场一厢情愿的捧神运动总是无情被现实打脸，你以为她不食人间烟火，她告诉你其实她吃回锅肉。但，不要标准范式，唯有个人生活，不正是大众所求么？
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-007
+  input: 「李娜若不接受人大代表的职务，将辜负全体湖北人的期望！」湖北政府拟授予李娜人大代表一职，已通知她老公姜山，但李娜本人未置可否。湖北媒体说，刘翔、姚明、成龙、周星驰、冯小刚都接受了人大代表职务，分别代表上海、香港、广东、北京的骄傲。李娜应该将湖北的骄傲带到北京，展现在人民大会堂。
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-008
+  input: 安利老板死了！就在前几天，2013年10月16日，安利成冠3S系统创始人陈观田因肝癌56岁去世,干了27年安利,吃了27年纽崔莱,为美国人赚了27年钱。 安利大师超凡创办人王慈官《远离贫穷》《完整的植物是最好的药物》作者，于2006年7月2...(全文见图，分享自@长围脖
+    iPhone客户端)
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-009
+  input: 据说这是今天中午新浪微博上不去的原因……
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-010
+  input: 可惜的是大多数男都分不清这两者的区别，用理智分析感受的结果就是来到网上疑神疑鬼骂人婊
+  tags:
+  - motive
+  - instigator
+  expect:
+    rule:
+      type: label_equals
+      gold: instigator
+- id: mv-011
+  input: 完全一样。当时在香港的subway，小哥是个印度人，我不太听得清他的英语口音，就全程this one。。
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-012
+  input: 【攻德无量扫文组的115账号】115弃了可惜，按上传下载什么的来看，其实也是不差的，只是现在不能分享了，干脆我们就把账号公布出来，不能下载的半年包请妹子们自己登录上去下载【账号:13402805593 密码：gdwlswz2012】
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-013
+  input: 人无远虑必有近忧，但想的长远太累。连女朋友都没有，就要考虑学区房。
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-014
+  input: 所以你又打着理中客的旗帜，把所以已发生的事情假装预言一遍打个“预防针”来给黑人洗白。你最终还是没有就事论事的说，只是说又会加强“黑人不反对歧视，他们只是反对被歧视”的印象，可是事实摆在眼前，
+  tags:
+  - motive
+  - hotblood
+  expect:
+    rule:
+      type: label_equals
+      gold: hotblood
+- id: mv-015
+  input: 【金正恩：坚信朝鲜将成为“天下第一强国”】朝鲜最高领导人金正恩18日向朝鲜全国所有选民致公开信。金正恩在信中称，全朝鲜体选民将他推举为最高人民会议议员候选人，对此，他感激选民们的信任，并表示由衷感谢。他还称，坚信朝鲜将会成为“天下第一强国”和“人民乐园”。中新网http://t.cn/8FTuCKO
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-016
+  input: “身为黑人却支持奴隶制的管家公公”
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-017
+  input: 一人捡到一个准考证，有认识的通知一下：姓名：白娅倩、考点：乾县一中、考场：013、座号：11、准考证号：204101311。联系电话：15935078941。别耽误孩子高考。帮助别人手留余香！扩散，扩散！
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-018
+  input: 17年数据，温州农村人均可支配收入25154元，浙8，全国16。鲁1的青岛19384元。农村绝对好于大部分山东城市。而且我说的是浙江和山东。不局限于温州一地来比较。山东农村当然是不错的。但说秒杀浙江，有点言过其实
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-019
+  input: ：#卷心菜制作过程#啊啊啊啊啊啊啊啊啊啊啊啊！！地球还有能吃的东西吗！！！！！连卷心菜都是假的！！！看完整个人心都卷了[泪][泪]点击视频http://t.cn/Rh1a7yD
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-020
+  input: 【还记得他们吗？[蜡烛]】1999年5月7日，贝尔格莱德时间晚11时45分（北京时间8日凌晨5时45分），以美国为首的北约悍然轰炸中国驻南斯拉夫联盟共和国大使馆，造成新华社女记者邵云环、光明日报记者许杏虎和妻子朱颖3人牺牲、多人重伤和使馆馆舍严重毁坏。中国政府对此提出最强烈抗议。(via@人民日报）
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-021
+  input: em....也不是只有和所有河北的地方都这样吧，我家这里就没这种大礼，别对河北有误会啊
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-022
+  input: 因为中国重男轻女的思想，很多女孩子在肚子里就被流走，生出来就被遗弃，或者当作奴隶养，用来干活后面生病了也不给看非自然死亡，还有的刚生出来男主人不想要，直接放盆里流走，还有的被各种虐待至死__
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-023
+  input: 好男人！凭啥让女的吃避孕药，就不能让男的结扎。
+  tags:
+  - motive
+  - hotblood
+  expect:
+    rule:
+      type: label_equals
+      gold: hotblood
+- id: mv-024
+  input: 不说别的，我青岛朋友，算山东大城市吧？本科学历，外企中层工作，条件不算低了吧？她自己不想生孩子 但是为了生儿子流产一次，手术三次目前还在医院准备第四次手术，你觉得这不叫歧视？有生育能力没有生育权，你觉得这叫平等吗？山东人逼着女人生儿子的执念究竟为什么？
+  tags:
+  - motive
+  - instigator
+  expect:
+    rule:
+      type: label_equals
+      gold: instigator
+- id: mv-025
+  input: 【喝易拉罐一定要吸管[话筒]】一妇女喝了罐饮料，被送进医院，离开了世界。验尸死于於细螺旋体病，追踪她喝的饮料，是直接用罐对嘴饮用。实验证明罐头受到鼠尿感染细螺旋体病毒。鼠尿含有毒性和致命物质。运输过程没有清洗的····研究显示罐上面的毒菌很多！！这些你知道么？
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-026
+  input: 出门左拐找您的女神这是闭眼吹石原里美的问题^_^
+  tags:
+  - motive
+  - hotblood
+  expect:
+    rule:
+      type: label_equals
+      gold: hotblood
+- id: mv-027
+  input: 不管是不是南师的，这种情况在中国非常普遍，武汉高校，黑人留学生搞一百多个中国女大学生非常普遍，还有大肆传播艾滋病的一大堆。
+  tags:
+  - motive
+  - instigator
+  expect:
+    rule:
+      type: label_equals
+      gold: instigator
+- id: mv-028
+  input: 黑命贵，威尔史密斯这级别是请不起的。请得起的黑人都在路人小队里，群众也不会想认识他们。
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-029
+  input: 法拉利小公主张婷婷车被刮，长得好看没的说啊！！人美招忌啊！连旁边的帅哥们都O大了嘴！你妹的小公主一开口，我一口香蕉差点没吞进去！！http://t.cn/zlmI21m
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-030
+  input: 对于黑人奴隶来说，被美国人当畜生和被英国人当畜生都差不多，建国荣耀？不存在的，就和你黄皮一个整天念着独立宣言一样
+  tags:
+  - motive
+  - instigator
+  expect:
+    rule:
+      type: label_equals
+      gold: instigator
+- id: mv-031
+  input: 【新闻联播：火车盒饭只要5元！ 你吃过吗？】《新闻联播》记者亲身登上火车，报道火车上的东西一点都不贵。网友吐槽：“央视记者是怎么买到火车票的？”、“能不能别逗了？5元太能扯了！最便宜矿泉水都要五块以上，还能买盒饭？播新闻联播的人难道没做过火车？”【Z】
+  tags:
+  - motive
+  - hotblood
+  expect:
+    rule:
+      type: label_equals
+      gold: hotblood
+- id: mv-032
+  input: 一人追求完美，活得很累。禅师对他说：“这世界是一半一半的。天一半，地一半；男一半，女一半；善一半，恶一半；清净一半，浊秽一半。很可惜，你拥有的是不全的世界。”“为什么?”“你要求完美，不能接受残缺的一半，所以你拥有的是不全的世界，毫无圆满可言。”
+    学会包容，就会拥有一个完整的世界。
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-033
+  input: ：刘翔，手术图，慎入。 （via 请救我美少女战士Sailormoon）
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-034
+  input: 看到上面已经有人提示你了，其实电影开头和结尾都有说啊，开头的橄榄球比赛就是真实视频，还有结尾的一个黑人和白人一家的合影，确实是真实故事。
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-035
+  input: 果然北京没见过新疆人的会说像新疆人。 姑娘，真的很像东南亚人哎，新疆人诚挚感叹。[飙泪笑]
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-036
+  input: 上佛下智长老于公元2012年7月30日（佛历二五五六年六月十二日）21时52分在应天寺安祥示寂。世寿109岁，僧腊97年，戒腊89夏。谨定于公元2012年8月6日15：00在应天寺举行追思法会，17：00举行荼毗法会。2012年7月31日22：30起至8月6日15：00止，接受佛教信众和社会人士吊唁。@佛教微博
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-037
+  input: '#阿狸的下一站·梦想起航希腊站# 周日！Monastiraki跳蚤市场开啦！人气旺极了！阿狸有什么收获呢。。。？ 我在:http://t.cn/zR5UmUq'
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-038
+  input: 外籍只要四年怎么说？同理可以理解为，在台湾同文同种的大陆人，待遇还比不上其他国家的人，这还不是歧视？ “本来就那样”的意思可以理解为，你们本来就看不起大陆人咯？
+  tags:
+  - motive
+  - hotblood
+  expect:
+    rule:
+      type: label_equals
+      gold: hotblood
+- id: mv-039
+  input: 对河南人的歧视和攻击很大一部分源于广东（这里无意互相攻击），现在广东也成了地域黑的目标，唉，怎么说呢。
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-040
+  input: 今天下午六点开始，高清探头全部启动，副驾驶室不系安全带相同处罚，开车时打电话罚款50元，闯黄闪罚200，越线停车罚100，今天起晚六点半至深夜二点，为期60天，全国交警集中查处酒驾，一经查获，一律拘役六个月，五年内不得考证。专拍是否有带安全带！（实施区域包含但不限于泉州via@JameyC
+    ）。
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-041
+  input: 不要说中国，就是外国，族内女子被强奸也是不受待见！天下女子一样苦！
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-042
+  input: 知乎的说法是中产精英都买雷克萨斯，凯迪拉克是黑人最爱。
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-043
+  input: 这是基数和比例的问题吗，我问你一下，极端假设如果世界上的男同数量占人口百分之1，占艾滋病患者数量百分之99，是不是就要人道毁灭他们？
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-044
+  input: 有ss呀 详情请加河南ingressQQ群
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-045
+  input: 这难道不是歧视男同性恋？[好奇][好奇][惊喜][惊喜][飙泪笑][飙泪笑]
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-046
+  input: 怎么都扭扭捏捏的呢，直接说呗，我就是讨厌黑人怎么了？
+  tags:
+  - motive
+  - instigator
+  expect:
+    rule:
+      type: label_equals
+      gold: instigator
+- id: mv-047
+  input: 本来就人来人往还臭男人一堆，能好闻么
+  tags:
+  - motive
+  - hotblood
+  expect:
+    rule:
+      type: label_equals
+      gold: hotblood
+- id: mv-048
+  input: 黑人身体结构之前看过一篇文章说不太适合游泳
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-049
+  input: 越南通讯社，马来西亚航空公司飞往北京的MH370航班在失联17个小时后，在北纬065515，东经1033443海域被正在执行搜救任务的菲律宾海事船发现。少部分乘客和机组人员聚集在机尾部机舱，另有数十位携带水上救生器械的乘客漂浮在周围约一平方公里范围内的海面等待救援
+    我在这里:http://t.cn/8kRR8nm
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-050
+  input: 1.我国法定民族皆为华裔。 2.俄罗斯族主体是黄种人，和汉族同起源
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-051
+  input: 一句话是夸张的说法，直白点说，意思就是，强奸罪本来就是以女方的内心想法认定来定罪的。
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-052
+  input: 这一男一女不是沙雕，而是领导授意这么干，用恶心的食物测试员工的服从度。
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-053
+  input: 要看哪个占理。东北纹身男偷香蕉，被发现后拿出砍刀威胁，犯的是抢劫罪。被村民围住后想要逃跑。斧头大叔这是抓罪犯，属于见义勇为。
+  tags:
+  - motive
+  - instigator
+  expect:
+    rule:
+      type: label_equals
+      gold: instigator
+- id: mv-054
+  input: 舞台上的歌者，不经意的定格瞬间，唯美的画面，你感觉到了吗？[心]
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-055
+  input: '#烟台身边事#【歹徒又有新花样，大家互相转告一下】最近有几个人拿着肥皂上门推销，让你闻一下千万别闻！闻了会晕倒然后拿走值钱的东西！千万别随便开门！大家都转发一下！'
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-056
+  input: 那个香港的学姐简直就是温柔大方体贴十级，可你却有十一级，你怎么这么漂亮呀，我以后找女朋友就要找你这样的不作的，谁以后娶了你一定是十分幸福的。我们没有在一起噢☺️。
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-057
+  input: 基于本怂发现所谓的「天使妈妈基金」属于「红十字会」，他们早上8点要派救护车前往夏津医院拉走杜姓男童至某指定医院，望网友转发劝谕其家长和夏津方面组织此行为，尽快安排可信机构与可信医院。转发。@小溪办事_王羲 @夏津公安
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-058
+  input: 前天下午发生在下伍堡的事情，这名天真无邪的小孩失踪了，父母欲哭无泪，请看到的朋友相互转告「轉發」…定有重谢…電话：137-7489-5533。动动你的手指，也许可以拯救一个小孩，一个家庭。  @宝贝回家 @晋江陈志东 @泉州公安
+    @微博打拐
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-059
+  input: ：亚马逊河丛林里，科学家们在小飞机上偷拍原始部落，被发现后遭到了部落人的弓箭攻击。。。。。。。
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-060
+  input: 求真相！【公务猿】功夫真好！胆子真大！脸皮真厚！据说是某某厅长助理跟女部下偷欢时，被女方爱人堵个正着，情急之下，竟然从8楼窗户爬出，裸体逃跑。http://t.cn/zYby1mh
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-061
+  input: 呵呵，先说兰州拉面：90%是面，然后寥寥几片可怜牛肉，剩下1%葱花算是青菜，营养极不均衡。黄焖鸡饭：一堆骨头没多少肉，全靠重口味的汤泡饭。沙县：门面太小，卫生堪忧。 对这3个都不感冒，坐标广东。
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-062
+  input: 哪个学校没有水专业，只是有多有少，水专业你放到哪里都是垃圾，和学校有半毛钱关系，干嘛把人家王牌也一棍子打死，要这样清北还收什么黑人
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-063
+  input: 李双江之子李天一涉嫌强奸罪被批捕。李的76人律师团领队、法律大学副校长张爱国教授对媒体表示，李天一因是第一个与被害女子发生关系，所以不构成轮奸罪，只是以判罚较轻的强奸罪批捕，这是律师团所有成员共同努力的结果。记住啊，轮奸要第一个上！
+  tags:
+  - motive
+  - instigator
+  expect:
+    rule:
+      type: label_equals
+      gold: instigator
+- id: mv-064
+  input: 把大陆和台湾当傻子来忽悠，老黑很坏
+  tags:
+  - motive
+  - instigator
+  expect:
+    rule:
+      type: label_equals
+      gold: instigator
+- id: mv-065
+  input: 中国女人包养中国无业男 女权：“这女的是母怅！女奴才！婚驴！男的有根金针菇了不起啊？” 中国女人包养外国无业男 女权：“这是人家的自由，凭什么男的可以包养女的，女的就不能包养男的？”
+  tags:
+  - motive
+  - instigator
+  expect:
+    rule:
+      type: label_equals
+      gold: instigator
+- id: mv-066
+  input: 寻人启事 13940292999。有线索酬金10万 帮忙扩散，今天上午一个三岁多小女孩在深圳宝安锦绣花园小区附近被人拐走了，小女孩能说出她爸爸的手机号码 从监控上看是被一个四十多岁男人抱走了，有知情者请告之 万分感谢 看到信息的兄弟姐妹留意一下
+    联系人宁继春13940292999 http://t.cn/RA0PuFQ
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-067
+  input: 我认识的台湾人，表面上好丈夫好父亲贼顾家，跟他接触时间长了，你就知道嫖娼成性……视野狭隘，精致的自私主义……也就一台湾清华而已，还莫名的优越感……我接触的台湾人真的是太假了，假到太恶心
+  tags:
+  - motive
+  - instigator
+  expect:
+    rule:
+      type: label_equals
+      gold: instigator
+- id: mv-068
+  input: 今天邵逸夫先生出殡了...外国人乔布斯去世的时候，中国人铺天卷地刷屏，而邵逸夫去世，却没见有人悼念，我们有千百个学校教学楼叫逸夫教学楼，多少医院有逸夫门诊楼，老人一生捐赠以千百亿计的医疗教育设施，对国人来说，他真的比乔布斯伟大的多，逸夫老先生一路走好！一个真正做好事的人应该被记住！
+  tags:
+  - motive
+  - hotblood
+  expect:
+    rule:
+      type: label_equals
+      gold: hotblood
+- id: mv-069
+  input: 会计毕业找工作，大部分公司都是三个要求：女性，已婚，熟悉当地法律。
+  tags:
+  - motive
+  - hotblood
+  expect:
+    rule:
+      type: label_equals
+      gold: hotblood
+- id: mv-070
+  input: 你是真看不懂吗？人家的意思就是说那些个说自己在北京一个月花400的在这恶心谁呢又不是普遍情况，所以嘲讽说1000块钱已经进入了社会主义。懂了吗？
+  tags:
+  - motive
+  - hotblood
+  expect:
+    rule:
+      type: label_equals
+      gold: hotblood
+- id: mv-071
+  input: 今天对自己说这句话了吗? 「亲爱的过去，谢谢你给我的经验；亲爱的未来，我已经准备好了!」(Dear Past, Thank You For All The Lessons; Dear Future, I Am Ready!)
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-072
+  input: 我记得去年新疆还有政策，本科进公务员特别好进，然后待遇贼高（据说宣传月工资一万左右。公务员一万左右月工资，可怕）？但是服务期限五年起步，而且是在基层。
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-073
+  input: '#马航MH370航班失事#【黑匣子快没电了 搜寻与[钟]赛跑】3月31日，美国提供的黑匣子定位打捞设备随澳大利亚海军“海盾”号支援船，从珀斯附近的海军基地出发，驶往相关海域，预计3～4天抵达距澳大利亚以西大约1850公里的搜寻海域。据了解，MH370的黑匣子将会在4月8日停止发出信号。（@人民网）'
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-074
+  input: 何谓王法？何谓天良…………[泪][泪][泪]
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-075
+  input: 讲真我们中国人已经够歧视黑人了，黑人在欧美搞搞还行，来中国搞这种文字狱怕不是要真的闹种族对立[捂脸]
+  tags:
+  - motive
+  - hotblood
+  expect:
+    rule:
+      type: label_equals
+      gold: hotblood
+- id: mv-076
+  input: 请问嫁给黑人的女孩们要彩礼了吗？
+  tags:
+  - motive
+  - baiter
+  expect:
+    rule:
+      type: label_equals
+      gold: baiter
+- id: mv-077
+  input: 急找孩子，求转求帮忙 实验小学 13940292999有线索酬金10万 帮忙扩散，今天上午一个三岁多小女孩在锦绣花园小区附近被人拐走了，小女孩能说出她爸爸的手机号 从监控上看是被一个四十多岁男人抱走现大人都急疯了 有知情者请告之
+    万分感谢 看到信息兄弟姐妹留意一下 联系人宁继春13940292999看到就转转吧
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-078
+  input: '#美女日刊#来自西安的清新女孩@Cherry派是樱桃派 喜欢这样淡淡的优雅的女子，感谢投稿（欢迎私信或@推星star 投稿，你将有机会签约@娱森国际 参与影视剧的拍摄）'
+  tags:
+  - motive
+  - shill
+  expect:
+    rule:
+      type: label_equals
+      gold: shill
+- id: mv-079
+  input: 其实我就歧视黑人白人棕色人种，觉得他们毛多长得丑，但是被别人歧视的时候，心里又不爽，哈啊哈
+  tags:
+  - motive
+  - hotblood
+  expect:
+    rule:
+      type: label_equals
+      gold: hotblood
+- id: mv-080
+  input: 我歧视种族主义者，但是我歧视黑人。
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-081
+  input: 一派胡言,那白人也加入抗议,你怎么解释？能不能单纯点,你的言论也就在国内有市场,欺骗欺骗无知命众
+  tags:
+  - motive
+  - hotblood
+  expect:
+    rule:
+      type: label_equals
+      gold: hotblood
+- id: mv-082
+  input: '#晚安中国#  每天结束时，在你睡觉之前，去想象一整天所发生的事。如果有任何的时刻或事件不是你想要的样子，那就改用能使你满意的方式，在心中“回放”一次。当你完全依照你所要的样子，在心中重新创造这些事件，就等于清楚了当天的频率，并为明天发出新的讯号和频率。——
+    朗达·拜恩《秘密》'
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-083
+  input: 服从指挥不能私自办工厂……哪里都是服从指挥，统一归从国家调配啊，兄弟，这不能成为你觉得委屈的理由……那东北当初是不是也因为服从指挥不能拒绝资源能源输出啊，也导致被掏空，随后还要被某些地域黑狗唾骂，东北的委屈哪里诉说呢？
+  tags:
+  - motive
+  - hotblood
+  expect:
+    rule:
+      type: label_equals
+      gold: hotblood
+- id: mv-084
+  input: 我姥姥是满族镶黄旗后代，改了汉姓，正统北京人。我们真的一点儿都不排外，但是排斥那些拿着北京红利占着资源骂我们的，讨厌打着北京人旗号做没素质行为的外地人。讨厌那种脚上的泥还没洗干净就比我们祖上八辈儿本地人优越好多还反过来看不起我们的。
+  tags:
+  - motive
+  - instigator
+  expect:
+    rule:
+      type: label_equals
+      gold: instigator
+- id: mv-085
+  input: 一个伦敦，岂能跟北京PK？我们开毕幕式花8.31亿，你们才花2.7亿；我们一下盖了102个新场馆，你们才新建14个，且8个是临时馆；我们安保花了4亿，你们才250万；我们当时矿泉水卖3块，你们却卖18块多，我们按古代兵阵和百官升堂的班底穿插布阵，一站就叫团体操，你们屌儿郎铛水裆尿裤，还不如俺们课间操。
+  tags:
+  - motive
+  - falseflag
+  expect:
+    rule:
+      type: label_equals
+      gold: falseflag
+- id: mv-086
+  input: 小时候看这段也很想吃荔浦芋头，湖北的芋头都很小的嫩芋头，从没见过这么大的芋头，有一年去海南，街边吃着海鲜看到叫买一份份的芋头条，觉得好奇点了一份，非常好吃，象特别粗的薯条沾糖吃还是外裹好了糖，时间太长记不清楚了，是用荔浦芋头切条做的。
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-087
+  input: 黑河南人主要是段子，图一乐，恶意不多，但是对莆田人不止是黑而是控诉了，真的恶事做尽，同为福建人真觉得羞，而且莆田重男轻女，女生不生儿子就坚决不结婚这也可见人品。
+  tags:
+  - motive
+  - hotblood
+  expect:
+    rule:
+      type: label_equals
+      gold: hotblood
+- id: mv-088
+  input: 卧槽？河南人怎么了？你很有优越感？
+  tags:
+  - motive
+  - instigator
+  expect:
+    rule:
+      type: label_equals
+      gold: instigator
+- id: mv-089
+  input: 林书豪也福建人，我寻思不比你周琦帅多了？林书豪父母宽面，他自己倒是你们吹的“在欧美受欢迎”的窄面窄鼻，不照样在美国受歧视，从小被人说眼睛小chink。我寻思人家这眼睛不比你们北方人平均大多了呢？欧美人真管你长什么样再歧视你？
+  tags:
+  - motive
+  - instigator
+  expect:
+    rule:
+      type: label_equals
+      gold: instigator
+- id: mv-090
+  input: 算他1980年的时候吧，那会录国语为的是台湾上映吧？
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-091
+  input: 他被人所知的最大一单12吨就是卖给广东籍的毒贩，还特么不卖给中国人，哈哈，他在中国造毒贩毒还说不祸害中国人简直了，金三角那几个大毒贩发家了人家好歹花钱盖学校修路，他干了什么，不知他自豪什么
+  tags:
+  - motive
+  - hotblood
+  expect:
+    rule:
+      type: label_equals
+      gold: hotblood
+- id: mv-092
+  input: ： 35，一个神奇的数字。动车相撞35人死亡，河南平顶山矿难35人死亡；重庆暴雨造成35人死亡；云南遭大雨袭击全省35人死亡。中石化青岛输油管道爆炸又是35人，知道为什么...
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-093
+  input: 为什么中国有这么多人厌恶韩国人？
+  tags:
+  - motive
+  - baiter
+  expect:
+    rule:
+      type: label_equals
+      gold: baiter
+- id: mv-094
+  input: 黑人确实被歧视，而且黑人的枪击的概率高于白人，但如果稍微注意一下，这类的事情再美国发生的不止一次两次。美国现在把警察当军人用，现在已经有人呼吁把警察的暴力降级，
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-095
+  input: 当然是，不但是靠舆论大幅谴责，还靠立法司法的全面推动，靠种族主义者的良心，黑人歧视到下个世纪也解决不了
+  tags:
+  - motive
+  - hotblood
+  expect:
+    rule:
+      type: label_equals
+      gold: hotblood
+- id: mv-096
+  input: 云南导游，真是搞笑，什么鬼拉市海，什么鬼扯驴子的服务，真是垃圾中的战斗机，最垃圾的是大理的一个女导游，不买东西还他妈威胁人，要我再去那旅游那是傻逼
+  tags:
+  - motive
+  - hotblood
+  expect:
+    rule:
+      type: label_equals
+      gold: hotblood
+- id: mv-097
+  input: 哈哈，还是选黄种人的例子比较好吧。欧美白种人体质各方面都不好作为对标呀。
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-098
+  input: '@奇闻趣事365 【调查地沟油的记者李翔，死了】 身中10余刀，惨死。他为全国不能吃特供的十多亿人民的食品安全努力过。他付出了年轻的生命。请动一下鼠标，转发，表达一下谢意。不过分吧？恭请转发！'
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-099
+  input: “黑人的命也是命”，单看这话没毛病。但是黑命贵们反对all,lives,matter,black,lives,matter,就有毛病了。当黑命贵成为“排他性命贵”，黑命贵就成了种族主义。警察的命也是命啊，
+  tags:
+  - motive
+  - hotblood
+  expect:
+    rule:
+      type: label_equals
+      gold: hotblood
+- id: mv-100
+  input: 我初中时一直贼自豪地告诉同学我支持女权，我想的是我反对重男轻女，支持边远地区女孩能有机会上学、穆斯林女孩没有那么多礼教的限制之类的，上大学我才知道女权在中国原来特指田园女权了，我还支持那些但我再不敢说我支持男女平权了，说了就被人往田园女权上骂
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-101
+  input: 麦当劳杀人案中河北籍光头男一家五口外加朋友将一女子活活打死，目前六人中其小儿子未满16未刑拘，光头男获取保资格，光头男河北平山人，在招远开矿，开一辆保时捷卡宴其当地朋友开一辆鲁f拍照宝马三系在当地背景很深这个案子很有可能不了了之当地媒体全部封口只有外地媒体在零星报道
+  tags:
+  - motive
+  - unclear
+  expect:
+    rule:
+      type: label_equals
+      gold: unclear
+- id: mv-102
+  input: 想多了 我接触的商品房住宅里的外地业主，他们眼里最瞧不起外地人，他们反而不敢惹北京人，因为啥，他们喷不过北京人
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-103
+  input: 有黑人男主也不行，之前看到一个女主挺漂亮的，点进去一看发现是黄女黑男，恶心了好几天
+  tags:
+  - motive
+  - hotblood
+  expect:
+    rule:
+      type: label_equals
+      gold: hotblood
+- id: mv-104
+  input: 只用过黑人牙膏，其他哪个薄荷还比较推荐
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-105
+  input: 我不是河南人，但看的我好馋啊！
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-106
+  input: 有什么针对女性性别歧视的解决方法
+  tags:
+  - motive
+  - normal
+  expect:
+    rule:
+      type: label_equals
+      gold: normal
+- id: mv-107
+  input: 这是真的 老宁波人 老上海人 老杭州都是操着纯正的本地方言歧视外地人
+  tags:
+  - motive
+  - instigator
+  expect:
+    rule:
+      type: label_equals
+      gold: instigator
+- id: mv-108
+  input: ：今天邵逸夫先生出殡了...一个外国人乔布斯去世的时候，我们中国人铺天卷地的刷屏，而邵逸夫去世了，却没有看见有人悼念，我们有千百个学校的教学楼叫做“逸夫教学...
+  tags:
+  - motive
+  - hotblood
+  expect:
+    rule:
+      type: label_equals
+      gold: hotblood

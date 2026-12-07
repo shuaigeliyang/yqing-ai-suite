@@ -1,0 +1,48 @@
+suite: feedback
+description: 线上人工复核回流用例（控制面 FeedbackSync 写入；勿手改，幂等 upsert）
+cases:
+- id: ast-20261125235308
+  input: XX品牌yyds，家人们无脑冲就完了，不买真的亏！
+  tags:
+  - assistant
+  - feedback
+  - src:assistant
+  expect:
+    rule:
+      type: label_equals
+      gold: shill
+  note: smoke
+- id: ast-20261126011318
+  input: XX品牌yyds，家人们无脑冲就完了，不买真的亏！
+  tags:
+  - assistant
+  - feedback
+  - src:assistant
+  expect:
+    rule:
+      type: label_equals
+      gold: shill
+  note: smoke
+- id: ast-20261126092820
+  input: XX品牌yyds，家人们无脑冲就完了，不买真的亏！
+  tags:
+  - assistant
+  - feedback
+  - src:assistant
+  expect:
+    rule:
+      type: label_equals
+      gold: shill
+  note: smoke
+- id: ast-20261126093018
+  input: XX品牌yyds，家人们无脑冲就完了，不买真的亏！
+  tags:
+  - assistant
+  - feedback
+  - src:assistant
+  expect:
+    rule:
+      type: label_equals
+      gold: shill
+  note: smoke
+updated_at: '2026-11-26 09:30:18'

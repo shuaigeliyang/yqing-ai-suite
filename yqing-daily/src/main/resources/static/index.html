@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>清源社区 · 内容治理日报 / 预警中心</title>
+<script src="vendor/vue.global.prod.js"></script>
+<script src="vendor/axios.min.js"></script>
+<script src="vendor/marked.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #333; }
+  header { background: #1f2d3d; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { font-size: 18px; font-weight: 600; }
+  header .hbtns { display: flex; gap: 10px; align-items: center; }
+  .btn { background: #409eff; color: #fff; border: none; padding: 8px 18px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+  .btn:disabled { background: #a0cfff; cursor: not-allowed; }
+  .btn.dark { background: #2e5395; }
+  main { padding: 20px 24px; max-width: 1100px; margin: 0 auto; }
+  .card { background: #fff; border-radius: 8px; padding: 18px 20px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .card h2 { font-size: 15px; margin-bottom: 12px; color: #1f2d3d; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid #ebeef5; text-align: left; }
+  th { color: #909399; font-weight: 500; }
+  tr.click { cursor: pointer; } tr.click:hover { background: #f5f7fa; }
+  tr.sel, tr.sel:hover { background: #ecf5ff; }
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 3px; font-size: 12px; color: #fff; }
+  .CRITICAL { background: #f56c6c; } .WARN { background: #e6a23c; } .INFO { background: #909399; }
+  .mode-AI { color: #67c23a; } .mode-RULE_FALLBACK { color: #e6a23c; }
+  #md { line-height: 1.8; font-size: 14px; }
+  #md h2 { margin: 14px 0 8px; } #md ul { padding-left: 20px; }
+  .dim { color: #909399; font-size: 12px; }
+
+  /* ================= 蕾姆 · AI 工作流助手 ================= */
+  .fab { position: fixed; right: 20px; bottom: 20px; width: 56px; height: 56px; border-radius: 50%;
+         background: linear-gradient(135deg, #1f2d3d, #2e5395); color: #fff; border: none; cursor: pointer; font-size: 26px;
+         box-shadow: 0 6px 20px rgba(31,45,61,.35); z-index: 60; }
+  .fab small { display: block; font-size: 9px; margin-top: -4px; opacity: .8; }
+  .wa { position: fixed; right: 20px; bottom: 20px; width: 600px; height: 88vh; z-index: 60; background: #fff; border-radius: 14px;
+        box-shadow: 0 10px 36px rgba(31,45,61,.28); display: flex; flex-direction: column; overflow: hidden; }
+  .wa .head { background: linear-gradient(90deg, #1f2d3d, #2e5395); color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
+  .wa .head b { font-size: 14px; } .wa .head small { display: block; opacity: .75; font-size: 11px; margin-top: 2px; }
+  .wa .head .hbtn { background: rgba(255,255,255,.14); color: #fff; border: none; border-radius: 6px; padding: 4px 9px; font-size: 12px; cursor: pointer; margin-left: 6px; }
+  .wa .head .hbtn:hover { background: rgba(255,255,255,.26); }
+  .wa .quick { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid #ebeef5; background: #fafcff; }
+  .chip { font-size: 12px; background: #fff; color: #2e5395; border: 1px solid #d7e4ff; border-radius: 999px; padding: 4px 11px; cursor: pointer; }
+  .chip:hover { background: #e2ecff; }
+  .wa .tabs { display: flex; gap: 2px; padding: 0 12px; border-bottom: 1px solid #ebeef5; background: #fff; }
+  .wa .tabs span { padding: 7px 12px; font-size: 12px; color: #909399; cursor: pointer; border-bottom: 2px solid transparent; }
+  .wa .tabs span.on { color: #2e5395; border-bottom-color: #2e5395; font-weight: 600; }
+  .wa .body { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: #f7faff; }
+  .msg { max-width: 92%; padding: 9px 12px; border-radius: 12px; font-size: 13px; line-height: 1.7; white-space: pre-wrap; }
+  .msg.rem { background: #eef4ff; border: 1px solid #d7e4ff; color: #1f2d3d; align-self: flex-start; border-top-left-radius: 4px; }
+  .msg.user { background: #409eff; color: #fff; align-self: flex-end; border-top-right-radius: 4px; }
+  .msg .mmeta { display: flex; gap: 10px; margin-top: 6px; font-size: 11px; opacity: .65; white-space: normal; }
+  .msg .trace { margin-top: 6px; font-size: 11px; color: #606266; white-space: normal; }
+  .msg .trace div::before { content: "🔧 "; }
+  .msg .trace div.fail::before { content: "⚠️ "; }
+  .cards { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; white-space: normal; }
+  .cbox { background: #fff; border: 1px solid #e4eaf3; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; }
+  .cbox h4 { font-size: 12.5px; color: #2e5395; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .cbox pre { background: #f5f7fa; padding: 8px; border-radius: 6px; font-size: 11px; max-height: 160px; overflow: auto; white-space: pre-wrap; }
+  .cbox table { font-size: 12px; }
+  .cbox table td, .cbox table th { padding: 5px 6px; }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .kpi { background: #f7faff; border-radius: 8px; padding: 7px 8px; text-align: center; }
+  .kpi .v { font-size: 17px; font-weight: 700; color: #2e5395; } .kpi .l { font-size: 11px; color: #909399; }
+  .bar { height: 6px; background: #ebeef5; border-radius: 3px; overflow: hidden; margin: 6px 0; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, #409eff, #67c23a); transition: width .4s; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; color: #fff; background: #909399; }
+  .badge.RUNNING { background: #409eff; } .badge.DONE { background: #67c23a; } .badge.FAILED { background: #f56c6c; }
+  .badge.HIGH { background: #f56c6c; } .badge.MID { background: #e6a23c; } .badge.LOW { background: #409eff; }
+  .badge.PENDING { background: #409eff; } .badge.PENDING_MANUAL { background: #9256d9; }
+  .badge.rule { background: #909399; } .badge.ai { background: #9256d9; }
+  .strat { border-left: 3px solid #2e5395; padding: 6px 10px; background: #f7faff; border-radius: 0 8px 8px 0; margin-bottom: 6px; }
+  .strat .t { font-weight: 600; color: #1f2d3d; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .strat .r { color: #555; margin-top: 3px; line-height: 1.6; }
+  .strat .m { color: #909399; font-size: 11px; margin-top: 4px; }
+  .strat .apply { background: #67c23a; color: #fff; border: none; border-radius: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; white-space: nowrap; }
+  .strat .apply:disabled { background: #b3e19d; cursor: not-allowed; }
+  .link { color: #409eff; text-decoration: none; font-weight: 600; }
+  .gate-ok { color: #67c23a; font-weight: 700; } .gate-block { color: #f56c6c; font-weight: 700; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #67c23a; margin-right: 6px; }
+  .dot.off { background: #f56c6c; }
+  .wa .up { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: 1px solid #ebeef5; background: #fff; font-size: 12px; }
+  .wa .up label { color: #2e5395; cursor: pointer; border: 1px dashed #b4c7ea; border-radius: 8px; padding: 5px 10px; }
+  .wa .up .info { color: #606266; flex: 1; }
+  .wa .cin { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid #ebeef5; background: #fff; }
+  .wa .cin textarea { flex: 1; border: 1px solid #dcdfe6; border-radius: 8px; padding: 8px 10px; font-size: 13px; outline: none; resize: none; height: 44px; font-family: inherit; }
+  .wa .cin textarea:focus { border-color: #409eff; }
+  .wa .cin button { border: none; background: #409eff; color: #fff; border-radius: 8px; padding: 0 16px; cursor: pointer; }
+  .wa .cin button:disabled { background: #a0cfff; }
+  .panel { padding: 10px 12px; overflow: auto; flex: 1; font-size: 12.5px; }
+  .panel h4 { color: #2e5395; margin: 8px 0 6px; }
+  .panel .row { padding: 7px 8px; border-bottom: 1px solid #f0f2f5; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .toast { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); background: #1f2d3d; color: #fff; padding: 8px 16px; border-radius: 8px; font-size: 13px; z-index: 99; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>清源社区 · 内容治理日报 / 预警中心 <span class="dim">yqing-daily :8500</span></h1>
+    <div class="hbtns">
+      <button class="btn dark" @click="waOpen = true">🫧 AI 工作流助手</button>
+      <button class="btn" :disabled="generating" @click="trigger">{{ generating ? '生成中…（GLM 撰写约 10~30 秒）' : '立即生成今日日报' }}</button>
+    </div>
+  </header>
+  <main>
+    <div class="card" v-if="current">
+      <h2>{{ current.reportDate }} 日报
+        <span class="dim">生成方式 <b :class="'mode-' + current.genMode">{{ current.genMode }}</b>
+        ｜ 告警 {{ current.alertCount }} 条 ｜ 新增工单 {{ current.totalNew }}（HIGH {{ current.highCount }}）</span></h2>
+      <div id="md" v-html="rendered"></div>
+    </div>
+    <div class="card">
+      <h2>预警记录</h2>
+      <table>
+        <thead><tr><th>时间</th><th>级别</th><th>规则</th><th>内容</th><th>当前值/阈值</th><th>状态</th></tr></thead>
+        <tbody>
+          <tr v-for="a in alerts" :key="a.id">
+            <td class="dim">{{ a.createdAt }}</td>
+            <td><span class="tag" :class="a.level">{{ a.level }}</span></td>
+            <td>{{ a.ruleCode }}</td>
+            <td>{{ a.message }}</td>
+            <td>{{ a.statValue == null ? '—' : a.statValue }} / {{ a.threshold == null ? '—' : a.threshold }}</td>
+            <td>{{ a.status }}</td>
+          </tr>
+          <tr v-if="!alerts.length"><td colspan="6" class="dim">暂无预警</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>历史日报（点击查看）</h2>
+      <table>
+        <thead><tr><th>日期</th><th>生成方式</th><th>新增工单</th><th>HIGH</th><th>告警数</th><th>引擎</th><th>平台</th></tr></thead>
+        <tbody>
+          <tr :class="['click', { sel: r.id === selectedId }]" v-for="r in reports" :key="r.id" @click="view(r.id)">
+            <td>{{ r.reportDate }}</td>
+            <td :class="'mode-' + r.genMode">{{ r.genMode }}</td>
+            <td>{{ r.totalNew }}</td>
+            <td>{{ r.highCount }}</td>
+            <td>{{ r.alertCount }}</td>
+            <td>{{ r.engineUp == null ? '—' : (r.engineUp ? '在线' : '离线') }}</td>
+            <td>{{ r.platformUp == null ? '—' : (r.platformUp ? '可达' : '不可达') }}</td>
+          </tr>
+          <tr v-if="!reports.length"><td colspan="7" class="dim">还没有日报，点右上角生成</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- ================= 蕾姆 · AI 工作流助手 ================= -->
+  <button v-if="!waOpen" class="fab" @click="waOpen = true" title="蕾姆 · AI 工作流助手">🫧<small>助手</small></button>
+  <div v-else class="wa">
+    <div class="head">
+      <div><b>🫧 蕾姆 · AI 工作流助手</b>
+        <small>引擎 · 平台 · 门禁 · 日报 四系统联动 ｜ ReAct 工具编排 ｜ 数字只来自系统，不编造</small></div>
+      <div>
+        <button class="hbtn" @click="waTab = waTab === 'chat' ? 'tools' : 'chat'">{{ waTab === 'tools' ? '← 回对话' : '能力' }}</button>
+        <button class="hbtn" @click="waTab = waTab === 'jobs' ? 'chat' : 'jobs'">任务{{ runningJobs }} </button>
+        <button class="hbtn" @click="clearMemory" title="清空本会话记忆">🧹</button>
+        <button class="hbtn" @click="waOpen = false">—</button>
+      </div>
+    </div>
+    <div class="quick" v-if="waTab === 'chat'">
+      <span class="chip" @click="quick('pending')">🗂 待审核工单</span>
+      <span class="chip" @click="quick('export')">⬇ 下载报表</span>
+      <span class="chip" @click="$refs.upl.click()">📤 上传文件送检</span>
+      <span class="chip" @click="quick('strategy')">🧭 如何检验得更准</span>
+      <span class="chip" @click="quick('health')">🩺 四系统健康</span>
+      <span class="chip" @click="quick('generate-report')">📈 生成今日日报</span>
+      <span class="chip" @click="quick('regression-status')">🚦 门禁状态</span>
+      <input ref="upl" type="file" accept=".txt,.csv" style="display:none" @change="onUpload">
+    </div>
+
+    <!-- 对话 -->
+    <div class="body" ref="bodyEl" v-if="waTab === 'chat'">
+      <div v-for="(m, i) in msgs" :key="m.id" :class="['msg', m.role]">
+        <div>{{ m.text }}</div>
+        <div v-if="m.mode" class="mmeta">
+          <span>{{ modeLabel(m.mode) }}</span><span v-if="m.steps && m.steps.length">{{ m.steps.length }} 步工具</span>
+          <span class="dim" v-if="m.at">{{ m.at }}</span>
+        </div>
+        <div v-if="m.steps && m.steps.length" class="trace">
+          <div v-for="(s, j) in m.steps" :key="j" :class="{ fail: !s.ok }">{{ s.tool }} · {{ s.summary }}</div>
+        </div>
+        <div v-if="m.cards && m.cards.length" class="cards">
+          <div v-for="c in m.cards" :key="c.key" class="cbox" style="white-space: normal;">
+            <h4>{{ c.title || cardTitle(c) }} <span class="dim">{{ c.type }}</span></h4>
+            <div v-if="c.type === 'stats'" >
+              <div class="kpis">
+                <div class="kpi"><div class="v">{{ c.pending }}</div><div class="l">待审核</div></div>
+                <div class="kpi"><div class="v">{{ c.manual }}</div><div class="l">转人工积压</div></div>
+                <div class="kpi"><div class="v">{{ c.spotCheck }}</div><div class="l">抽检待办</div></div>
+                <div class="kpi"><div class="v">{{ c.misjudge }}</div><div class="l">误报累计</div></div>
+                <div class="kpi"><div class="v" :style="{color: c.engineUp ? '#67c23a' : '#f56c6c'}">{{ c.engineUp ? '在线' : '离线' }}</div><div class="l">引擎</div></div>
+              </div>
+              <div class="dim" style="margin-top:6px">近 7 日动机分布：{{ fmtMap(c.labelDist) }}</div>
+            </div>
+            <div v-else-if="c.type === 'tickets'">
+              <div class="dim" style="margin-bottom:6px">共 {{ c.total }} 条 · 待复核 {{ c.pending }} · 转人工 {{ c.manual }} · 抽检 {{ c.spotCheck }}<span v-if="c.oldestHours != null"> · 最老已等 {{ c.oldestHours }}h</span></div>
+              <table><thead><tr><th>工单号</th><th>风险</th><th>状态</th><th>动机</th><th>置信</th><th>等待</th><th>内容</th></tr></thead>
+                <tbody><tr v-for="t in c.items" :key="t.ticketNo">
+                  <td class="dim">{{ t.ticketNo }}</td><td><span class="badge" :class="t.riskLevel">{{ t.riskLevel }}</span></td>
+                  <td><span class="badge" :class="t.status">{{ t.status }}</span><span v-if="t.spotCheck" class="dim"> 抽检</span></td>
+                  <td>{{ t.label }}</td><td>{{ t.confidence }}</td><td>{{ t.ageHours }}h</td><td class="dim">{{ t.text }}</td></tr></tbody></table>
+            </div>
+            <div v-else-if="c.type === 'file'">
+              <div>{{ c.kindName }} · {{ c.rows }} 行 · 最近 {{ c.days }} 天</div>
+              <a class="link" :href="c.url" target="_blank">⬇ 下载 {{ c.filename }}</a>
+              <span class="dim" style="margin-left:8px">列：{{ (c.columns || []).join(' / ') }}</span>
+            </div>
+            <div v-else-if="c.type === 'job'">
+              <div style="display:flex;justify-content:space-between;align-items:center"><span class="badge" :class="c.status">{{ c.status }}</span><span class="dim">{{ c.done }}/{{ c.total }} · {{ c.note }}</span></div>
+              <div class="bar"><i :style="{ width: pct(c) + '%' }"></i></div>
+              <div v-if="c.status === 'FAILED'" style="color:#f56c6c">{{ c.error }}</div>
+              <div v-if="c.summary" style="white-space:pre-wrap">{{ c.summary }}</div>
+              <div v-if="c.card && c.card.type && c.card.type !== 'job'" style="margin-top:6px">
+                <h4 style="font-size:12px;color:#2e5395">{{ c.card.title }} <span class="dim">{{ c.card.type }}</span></h4>
+                <div v-if="c.card.type === 'gate'" :class="c.card.gateBlocked ? 'gate-block' : 'gate-ok'">
+                  {{ c.card.gateBlocked ? '🚫 门禁拦截' : '✅ 门禁放行' }} · 通过 {{ c.card.pass }}/{{ c.card.total }}（{{ c.card.passRate }}）· 退化 {{ c.card.regressed }} · 新金标未通过 {{ c.card.newFailed }}</div>
+                <table v-if="c.card.type === 'screen'"><thead><tr><th>#</th><th>文本</th><th>动机</th><th>置信</th><th>风险</th><th>工单</th><th>状态</th></tr></thead>
+                  <tbody><tr v-for="r in c.card.rows" :key="r.idx"><td>{{ r.idx }}</td><td class="dim">{{ r.text }}</td><td>{{ r.label }}</td><td>{{ r.confidence }}</td>
+                  <td><span class="badge" :class="r.level">{{ r.level }}</span></td><td class="dim">{{ r.ticketNo }}</td><td>{{ r.ticketStatus }}</td></tr></tbody></table>
+              </div>
+            </div>
+            <div v-else-if="c.type === 'gate'">
+              <div :class="c.gateBlocked ? 'gate-block' : 'gate-ok'" style="font-size:14px">
+                {{ c.gateBlocked ? '🚫 门禁拦截（存在退化）' : '✅ 门禁放行' }}</div>
+              <div>被测 {{ c.target }} · suite {{ c.suite }} · 用例 {{ c.total }} · 通过 {{ c.pass }}（{{ c.passRate }}）· 退化 {{ c.regressed }} · 新金标未通过 {{ c.newFailed }}</div>
+            </div>
+            <div v-else-if="c.type === 'strategies'">
+              <div v-for="s in c.strategies" :key="s.id" class="strat">
+                <div class="t"><span>{{ s.id }} · {{ s.title }}</span>
+                  <span><span class="badge" :class="s.source">{{ s.source === 'rule' ? '规则' : 'AI' }}</span>
+                  <span class="dim" style="margin:0 6px">{{ s.risk }}风险</span>
+                    <button class="apply" v-if="s.action !== 'guidance'" :disabled="applying === s.id" @click="applyStrategy(s)">{{ applying === s.id ? '应用中…' : '应用' }}</button></span></div>
+                <div class="r">{{ s.rationale }}</div>
+                <div class="m">动作：{{ s.action }} {{ JSON.stringify(s.params) }} ｜ 预期：{{ s.expected }} ｜ 证据：{{ s.evidence }}</div>
+              </div>
+              <details><summary class="dim">证据包（平台 / 复核 / 门禁 / 引擎）</summary><pre>{{ JSON.stringify(c.evidence, null, 1) }}</pre></details>
+            </div>
+            <div v-else-if="c.type === 'health'">
+              <div v-for="s in c.services" :key="s.name" class="row"><span><span class="dot" :class="{ off: !s.up }"></span>{{ s.name }}</span><span class="dim">{{ s.up ? s.latencyMs + ' ms' : '不可达' }}</span></div>
+              <div v-if="c.engine && c.engine.dataset" class="dim" style="margin-top:6px">引擎自检：数据基座 {{ c.engine.dataset }}（{{ c.engine.datasetRows }} 条）· 索引 {{ c.engine.indexRows ?? '冷' }} · {{ c.engine.embedModel }} · 策略 {{ c.engine.policyVersion }} · k={{ c.engine.k }} · 门槛命中 {{ c.engine.gatedClasses }}</div>
+              <div v-if="c.engine && c.engine.error" style="color:#f56c6c">引擎不可达：{{ c.engine.error }}</div>
+              <div class="dim">门禁评测集规模：{{ fmtMap(c.gate) }} ｜ 清源云：{{ c.cloudEnabled ? '已接入' : '未配置令牌' }}</div>
+            </div>
+            <div v-else-if="c.type === 'thresholds'">
+              <table><thead><tr><th>规则</th><th>阈值</th><th>近 7 天触发</th><th>说明</th></tr></thead>
+                <tbody><tr v-for="(v, k) in c.rules" :key="k"><td>{{ k }}</td><td>{{ v.threshold }}</td><td>{{ v.fired7d }}</td><td class="dim">{{ v.desc }}</td></tr></tbody></table>
+            </div>
+            <div v-else-if="c.type === 'report' || c.type === 'report-generated'">
+              <div class="dim">{{ c.date }} · {{ c.genMode }} · 新增 {{ c.totalNew }}（HIGH {{ c.high }}）· 告警 {{ c.alerts }}</div>
+              <details><summary>日报正文</summary><div style="line-height:1.7" v-html="render(c.summaryMd || '')"></div></details>
+            </div>
+            <div v-else-if="c.type === 'reports'">
+              <table><thead><tr><th>日期</th><th>方式</th><th>新增</th><th>HIGH</th><th>告警</th><th>积压</th></tr></thead>
+                <tbody><tr v-for="r in c.reports" :key="r.id"><td>{{ r.date }}</td><td>{{ r.genMode }}</td><td>{{ r.totalNew }}</td><td>{{ r.high }}</td><td>{{ r.alerts }}</td><td>{{ r.manualBacklog }}</td></tr></tbody></table>
+            </div>
+            <div v-else-if="c.type === 'gate-list'">
+              <table><thead><tr><th>时间</th><th>suite</th><th>用例</th><th>通过</th><th>退化</th><th>新金标未过</th><th>通过率</th></tr></thead>
+                <tbody><tr v-for="(r, j) in c.reports" :key="j"><td class="dim">{{ r.createdAt }}</td><td>{{ r.suite }}</td><td>{{ r.total }}</td><td>{{ r.pass }}</td><td>{{ r.regressed }}</td><td>{{ r.newFailed }}</td><td>{{ r.passRate }}</td></tr></tbody></table>
+            </div>
+            <div v-else-if="c.type === 'history'">
+              <table><thead><tr><th>类型</th><th>判定</th><th>置信</th><th>调用方</th><th>时间</th><th>文本</th></tr></thead>
+                <tbody><tr v-for="(r, j) in c.rows" :key="j"><td>{{ r.kind }}</td><td>{{ r.label }}<span v-if="r.warn" style="color:#f56c6c"> ⚠</span></td><td>{{ r.confidence }}</td><td>{{ r.caller }}</td><td class="dim">{{ r.createdAt }}</td><td class="dim">{{ r.text }}</td></tr></tbody></table>
+            </div>
+            <pre v-else>{{ JSON.stringify(c, null, 1) }}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 能力面板 -->
+    <div class="panel" v-else-if="waTab === 'tools'">
+      <h4>工具目录（{{ tools.length }} 个 · 由模型按需调用，也可点上方按钮直接触发）</h4>
+      <div class="row" v-for="t in tools" :key="t.name"><div><b>{{ t.name }}</b> <span class="badge" :class="t.write ? 'MID' : ''">{{ t.write ? (t.longRunning ? '写·异步' : '写') : '读' }}</span><div class="dim">{{ t.description }}</div><div class="dim">参数：{{ JSON.stringify(t.params) }}</div></div></div>
+      <h4>应用审计（最近 {{ actions.length }} 条）</h4>
+      <div class="row" v-for="a in actions" :key="a.id"><span><span class="badge" :class="a.ok ? 'DONE' : 'FAILED'">{{ a.ok ? '成功' : '失败' }}</span> {{ a.action }}</span><span class="dim">{{ (a.createdAt || '').replace('T', ' ').slice(0, 19) }} · {{ a.detail }}</span></div>
+      <div v-if="!actions.length" class="dim">还没有「应用」过任何策略</div>
+    </div>
+
+    <!-- 任务面板 -->
+    <div class="panel" v-else-if="waTab === 'jobs'">
+      <h4>任务中心（批量送检 / 生成日报 / 回归门禁 等长耗时操作；服务重启后清空）</h4>
+      <div class="row" v-for="j in jobList" :key="j.id" style="display:block">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span><span class="badge" :class="j.status">{{ j.status }}</span> {{ j.title }} <span class="dim">{{ j.id }}</span></span><span class="dim">{{ j.done }}/{{ j.total }} · {{ j.note }} · {{ Math.round(j.elapsedMs / 1000) }}s</span></div>
+        <div class="bar"><i :style="{ width: pct(j) + '%' }"></i></div>
+        <div v-if="j.summary" style="white-space:pre-wrap;max-height:140px;overflow:auto">{{ j.summary }}</div>
+        <div v-if="j.error" style="color:#f56c6c">{{ j.error }}</div>
+      </div>
+      <div v-if="!jobList.length" class="dim">暂无任务</div>
+    </div>
+
+    <!-- 导出对话框 -->
+    <div class="panel" v-else-if="waTab === 'export'" style="display:flex;flex-direction:column;gap:8px">
+      <h4>下载其他业务的报表（服务端生成 CSV，Excel 直接打开）</h4>
+      <div class="row" v-for="(name, k) in exportKinds" :key="k"><span><b>{{ k }}</b> · {{ name }}</span><button class="apply" @click="doExport(k, 30)">导出最近 30 天</button></div>
+      <div class="row"><span>自定义天数</span><input v-model.number="exportDays" type="number" min="1" max="3650" style="width:90px;border:1px solid #dcdfe6;border-radius:6px;padding:4px"></div>
+      <div class="row"><span>类型</span><select v-model="exportKind" style="border:1px solid #dcdfe6;border-radius:6px;padding:4px"><option v-for="(name, k) in exportKinds" :key="k" :value="k">{{ k }} · {{ name }}</option></select>
+        <button class="apply" @click="doExport(exportKind, exportDays)">导出</button></div>
+    </div>
+
+    <div class="up" v-if="waTab === 'chat'">
+      <label @click="$refs.upl.click()">📤 上传 TXT/CSV（每行一条，或含 text 列）</label>
+      <span class="info">{{ uploadInfo }}</span>
+      <button v-if="upload" class="apply" @click="sendBatchUpload">开始送检 {{ upload.count }} 条</button>
+    </div>
+    <div class="cin" v-if="waTab === 'chat'">
+      <textarea v-model="input" :disabled="busy" placeholder="吩咐蕾姆：有哪些待审核的 HIGH 单？／导出最近 7 天的复核台账／把下面几条送去检测…（Enter 发送，Shift+Enter 换行）"
+                @keydown.enter.exact.prevent="send" maxlength="4000"></textarea>
+      <button :disabled="busy" @click="send">{{ busy ? '思考中' : '发送' }}</button>
+    </div>
+  </div>
+  <div v-if="toast" class="toast">{{ toast }}</div>
+</div>
+<script>
+const { createApp, ref, computed, nextTick } = Vue;
+const sidKey = 'yq_assistant_session';
+createApp({
+  setup() {
+    // ---------------- 日报主页面 ----------------
+    const reports = ref([]), alerts = ref([]), current = ref(null), selectedId = ref(null);
+    const generating = ref(false);
+    const rendered = computed(() => current.value && current.value.summaryMd ? marked.parse(current.value.summaryMd) : '');
+    async function load() {
+      const [r, a] = await Promise.all([axios.get('/api/reports'), axios.get('/api/alerts')]);
+      reports.value = r.data.data; alerts.value = a.data.data;
+      if (reports.value.length && (!current.value || current.value.reportDate !== reports.value[0].reportDate)) await view(reports.value[0].id);
+    }
+    async function view(id) {
+      current.value = (await axios.get('/api/reports/' + id)).data.data; selectedId.value = id;
+      const el = document.getElementById('md'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    async function trigger() {
+      generating.value = true;
+      try {
+        const r = await axios.post('/api/report/trigger', {}, { timeout: 120000 });
+        await load();
+        current.value = reports.value.length ? (await axios.get('/api/reports/' + r.data.data.reportId)).data.data : null;
+      } finally { generating.value = false; }
+    }
+
+    // ---------------- 助手 ----------------
+    const waOpen = ref(true), waTab = ref('chat'), busy = ref(false), input = ref(''), toast = ref('');
+    const sessionId = ref(localStorage.getItem(sidKey) || ('web-' + Date.now().toString(36)));
+    localStorage.setItem(sidKey, sessionId.value);
+    let seq = 0;
+    const msgs = ref([{ id: ++seq, role: 'rem', text: '昴君您好，蕾姆已就位 ♡\n蕾姆现在能直接替您办事：查待审核工单、下载各业务报表、把一批文本送去平台检测并建单、跑回归门禁、给出「怎样检验得更准」的策略并一键应用。\n用自然语言吩咐就好，也可以点上面的快捷按钮。' }]);
+    const tools = ref([]), actions = ref([]), jobList = ref([]);
+    const upload = ref(null), uploadInfo = ref('未选择文件');
+    const exportKinds = { tickets: '工单台账（平台）', reviews: '复核台账（含金标列）', daily: '日报汇总', regress: '门禁报告台账', usage: '清源云租户用量（需令牌）' };
+    const exportKind = ref('tickets'), exportDays = ref(30);
+    const applying = ref('');
+    const runningJobs = computed(() => { const n = jobList.value.filter(j => j.status === 'RUNNING').length; return n ? '(' + n + ')' : ''; });
+    const bodyEl = ref(null);
+
+    function modeLabel(m) { return { AI: 'AI 编排', JOB: '后台任务', QUICK: '快捷动作', QUICK_FAILED: '快捷动作·未成功', RULE_FALLBACK: '规则兜底', RULE: '规则' }[m] || m; }
+    function cardTitle(c) { return { tickets: '待审核工单', file: '报表文件', job: '任务', gate: '门禁结果', strategies: '策略', health: '健康', thresholds: '阈值', stats: '平台总览', report: '日报', history: '检测历史' }[c.type] || c.type; }
+    function fmtMap(m) { if (!m) return '{}'; try { return Object.entries(m).map(([k, v]) => k + ' ' + v).join('，'); } catch (e) { return String(m); } }
+    function pct(j) { return j.total ? Math.min(100, Math.round(j.done * 100 / j.total)) : (j.status === 'DONE' ? 100 : 0); }
+    function render(md) { try { return marked.parse(md || ''); } catch (e) { return md; } }
+    function scrollBottom() { setTimeout(() => { const el = bodyEl.value; if (el) el.scrollTop = el.scrollHeight; }, 30); }
+    function say(text) { toast.value = text; setTimeout(() => toast.value = '', 3200); }
+    function decorate(cards) { return (cards || []).map(c => ({ ...c, key: c.id || c.filename || c.title || Math.random() })); }
+
+    // 任务轮询：进行中的任务每 2.5s 刷新一次，并把消息里的任务卡片原地更新
+    let pollTimer = null;
+    function schedulePoll() {
+      clearTimeout(pollTimer);
+      const running = jobList.value.some(j => j.status === 'RUNNING');
+      if (running) pollTimer = setTimeout(pollJobs, 2500);
+    }
+    async function pollJobs() {
+      try {
+        const r = (await axios.get('/api/assistant/jobs')).data.data;
+        jobList.value = r;
+        const byId = Object.fromEntries(r.map(j => [j.id, j]));
+        for (const m of msgs.value) for (const c of (m.cards || [])) if (c.type === 'job' && byId[c.id]) Object.assign(c, decorate([byId[c.id]])[0]);
+        await loadActions();
+      } catch (e) { /* 轮询失败静默，下一轮再试 */ }
+      schedulePoll();
+    }
+    async function loadJobs() { jobList.value = (await axios.get('/api/assistant/jobs')).data.data; schedulePoll(); }
+    async function loadActions() { actions.value = (await axios.get('/api/assistant/actions?limit=30')).data.data || []; }
+    async function loadTools() { tools.value = (await axios.get('/api/assistant/tools')).data.data || []; }
+
+    async function send(preset) {
+      const text = (preset || input.value || '').trim();
+      if (!text || busy.value) return;
+      if (!preset) input.value = '';
+      msgs.value.push({ id: ++seq, role: 'user', text });
+      busy.value = true; scrollBottom();
+      try {
+        const lines = text.split(/\n+/).map(s => s.trim()).filter(s => s.length >= 4);
+        let r;
+        if (!preset && lines.length >= 3 && /检测|送检|筛一遍|判一下/.test(text)) {
+          // 多行 + 明确要检测：走确定性批量送检（不经模型，避免把几十条文本塞进 prompt）
+          r = (await axios.post('/api/assistant/quick', { type: 'batch', texts: lines.slice(0, 50), sessionId: sessionId.value }, { timeout: 60000 })).data;
+        } else {
+          r = (await axios.post('/api/assistant/chat', { message: text, sessionId: sessionId.value }, { timeout: 120000 })).data;
+          if (r.sessionId) { sessionId.value = r.sessionId; localStorage.setItem(sidKey, r.sessionId); }
+        }
+        msgs.value.push({ id: ++seq, role: 'rem', text: r.reply, mode: r.mode, steps: r.steps, cards: decorate(r.cards), at: new Date().toLocaleTimeString() });
+        await loadJobs();
+      } catch (e) {
+        msgs.value.push({ id: ++seq, role: 'rem', text: '(低下头) 呜…蕾姆没能连上服务：' + (e.message || e) + '。请稍后再试一次。', mode: 'RULE_FALLBACK' });
+      } finally { busy.value = false; scrollBottom(); }
+    }
+    async function quick(type, extra) {
+      extra = extra || {};
+      if (type === 'export') { waTab.value = 'export'; return; }           // 打开导出面板
+      if (type === 'export-kind') type = 'export';                            // 面板里选好类型 → 真正导出
+      busy.value = true;
+      const label = { pending: '待审核工单', strategy: '如何检验得更准', health: '四系统健康', 'generate-report': '生成今日日报',
+                      'regression-status': '门禁状态', export: '导出 ' + (extra.kind || '') + '（最近 ' + (extra.days || 30) + ' 天）' }[type] || type;
+      msgs.value.push({ id: ++seq, role: 'user', text: label });
+      try {
+        const r = (await axios.post('/api/assistant/quick', { type, sessionId: sessionId.value, ...extra }, { timeout: 120000 })).data;
+        msgs.value.push({ id: ++seq, role: 'rem', text: r.reply, mode: r.mode, steps: r.steps, cards: decorate(r.cards) });
+        if (type === 'generate-report') await load();
+        await loadJobs();
+      } catch (e) { msgs.value.push({ id: ++seq, role: 'rem', text: '快捷动作失败：' + (e.message || e), mode: 'QUICK_FAILED' }); }
+      finally { busy.value = false; waTab.value = 'chat'; scrollBottom(); }
+    }
+    async function onUpload(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      const fd = new FormData(); fd.append('file', f);
+      try {
+        const r = (await axios.post('/api/assistant/upload', fd, { timeout: 60000 })).data;
+        if (r.code !== 0) { uploadInfo.value = r.msg; return; }
+        upload.value = r.data; uploadInfo.value = '已解析 ' + r.data.count + ' 条（示例：' + (r.data.sample[0] || '') + '）' + (r.data.note ? '，' + r.data.note : '');
+      } catch (e) { uploadInfo.value = '上传失败：' + (e.message || e); }
+      ev.target.value = '';
+    }
+    function sendBatchUpload() { if (!upload.value) return; busy.value = true; msgs.value.push({ id: ++seq, role: 'user', text: '把上传的《' + upload.value.name + '》送去检测（' + upload.value.count + ' 条）' });
+      axios.post('/api/assistant/quick', { type: 'batch', fileId: upload.value.fileId, sessionId: sessionId.value }, { timeout: 60000 }).then(r => {
+        msgs.value.push({ id: ++seq, role: 'rem', text: r.data.reply, mode: r.data.mode, cards: decorate(r.data.cards) }); upload.value = null; uploadInfo.value = '未选择文件'; loadJobs();
+      }).catch(e => msgs.value.push({ id: ++seq, role: 'rem', text: '送检任务提交失败：' + (e.message || e), mode: 'QUICK_FAILED' })).finally(() => { busy.value = false; scrollBottom(); }); }
+    async function doExport(kind, days) {
+      await quick('export-kind', { kind, days });
+    }
+    async function applyStrategy(s) {
+      applying.value = s.id;
+      try {
+        const r = (await axios.post('/api/assistant/apply', { action: s.action, params: s.params, sessionId: sessionId.value }, { timeout: 120000 })).data;
+        msgs.value.push({ id: ++seq, role: 'rem', text: (r.ok ? '(点头) 已应用 ' + s.id + '：' : '(皱眉) ' + s.id + ' 没应用成功：') + r.message, mode: r.ok ? 'QUICK' : 'QUICK_FAILED', cards: r.job ? decorate([r.job]) : [] });
+        say(r.ok ? '策略已应用：' + s.title : '应用失败：' + r.message); await loadActions(); if (r.job) await loadJobs();
+      } catch (e) { say('应用失败：' + (e.message || e)); }
+      finally { applying.value = ''; scrollBottom(); }
+    }
+    async function clearMemory() { try { await axios.delete('/api/assistant/session/' + sessionId.value); } catch (e) {} sessionId.value = 'web-' + Date.now().toString(36); localStorage.setItem(sidKey, sessionId.value);
+      msgs.value = msgs.value.slice(0, 1); say('会话记忆已清空'); }
+
+    load(); loadJobs(); loadTools(); loadActions();
+    return { reports, alerts, current, generating, rendered, selectedId, trigger, view,
+             waOpen, waTab, busy, input, toast, msgs, tools, actions, jobList, runningJobs, upload, uploadInfo, exportKinds, exportKind, exportDays, applying, bodyEl,
+             modeLabel, cardTitle, fmtMap, pct, render, send, quick, onUpload, sendBatchUpload, doExport, applyStrategy, clearMemory };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "policy_version": "v3.0-20261126-provisional",
+  "dataset": "v1",
+  "k": 10,
+  "use_bm25": false,
+  "use_rerank": false,
+  "explicit_prompt": true,
+  "agree_guard": true,
+  "disagree_conf_factor": 0.7,
+  "normal_min_conf": 0.75,
+  "risk_min_conf": 0.55,
+  "downgrade_classes": [
+    "instigator",
+    "baiter",
+    "falseflag",
+    "shill"
+  ],
+  "index_exclude_exp_labels": [],
+  "gate": {
+    "min_f1": 0.45,
+    "min_support": 10
+  },
+  "svm_model": "v1",
+  "ft_screen": "off"
+}

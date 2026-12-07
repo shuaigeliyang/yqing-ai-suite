@@ -1,0 +1,23 @@
+# 核心编排（与 venv_ml 中已安装版本一致）
+langgraph==1.1.2
+
+# 智谱 GLM SDK（调用 glm-5.3-flash 与联网搜索）
+zhipuai
+
+# 从 .env 读取环境变量
+python-dotenv
+
+# 检测管线：特征 / 模型加载 / 嵌入与 REST 调用
+numpy
+scikit-learn
+joblib
+requests
+rank_bm25
+
+# 服务化：FastAPI API（app_api.py）+ Streamlit WebUI（webui.py）
+fastapi
+uvicorn
+streamlit
+
+# 注：sentence-transformers 仅本地 BGE 备选嵌入路径需要（screen_rag.py 函数内延迟导入，
+# 权重不入库见 .gitignore model/bge*）；主链路嵌入走 Ollama REST（dmeta），CI 不安装此包

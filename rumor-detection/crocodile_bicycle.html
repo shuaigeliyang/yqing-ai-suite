@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鳄鱼骑自行车</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: #eaf1f6; color: #33424f;
+    font-family: system-ui, "Microsoft YaHei", "PingFang SC", sans-serif;
+  }
+  .stage {
+    width: min(96vw, calc((100vh - 80px) * 16 / 9), 1200px);
+    border-radius: 16px; overflow: hidden;
+    box-shadow: 0 12px 40px rgba(30, 60, 90, .18);
+  }
+  svg { display: block; width: 100%; height: auto; }
+  .ctrl { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+  .ctrl input { width: 220px; accent-color: #3f9a3a; }
+  .ctrl output { width: 3.2em; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="stage">
+<svg id="scene" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="鳄鱼骑自行车动画">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9fd8f7"/>
+      <stop offset="0.75" stop-color="#e3f4fd"/>
+      <stop offset="1" stop-color="#f4fbff"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8b94a3"/>
+      <stop offset="1" stop-color="#727b8a"/>
+    </linearGradient>
+
+    <g id="cloud">
+      <path d="M 0,30 C -6,16 12,8 24,14 C 30,-2 56,-4 66,10 C 84,4 102,16 94,30 Z" fill="#ffffff"/>
+    </g>
+    <g id="treeA">
+      <rect x="-4" y="-36" width="8" height="36" fill="#8d6e53"/>
+      <circle cx="0" cy="-56" r="25" fill="#5fae5b"/>
+      <circle cx="-16" cy="-42" r="15" fill="#4f9e4f"/>
+      <circle cx="15" cy="-44" r="16" fill="#6dbb63"/>
+    </g>
+    <g id="treeB">
+      <rect x="-3.5" y="-16" width="7" height="16" fill="#8d6e53"/>
+      <polygon points="0,-58 -26,-12 26,-12" fill="#3f8f5a"/>
+      <polygon points="0,-78 -21,-36 21,-36" fill="#479a63"/>
+      <polygon points="0,-96 -15,-60 15,-60" fill="#52a86d"/>
+    </g>
+    <g id="post">
+      <rect x="-3" y="-24" width="6" height="24" rx="1" fill="#f7f7f7" stroke="#9aa3ad" stroke-width="1"/>
+      <rect x="-3" y="-24" width="6" height="7" fill="#e5483b"/>
+    </g>
+    <g id="sign">
+      <rect x="-2.5" y="-72" width="5" height="72" fill="#8a939e"/>
+      <circle cx="0" cy="-86" r="17" fill="#ffffff" stroke="#e5483b" stroke-width="5"/>
+      <text x="0" y="-80.5" text-anchor="middle" font-size="16" font-weight="700" font-family="Arial, sans-serif" fill="#2a2f36">30</text>
+    </g>
+    <g id="bush">
+      <circle cx="-14" cy="-9" r="11" fill="#4f9e4f"/>
+      <circle cx="0" cy="-14" r="15" fill="#5fae5b"/>
+      <circle cx="15" cy="-9" r="11" fill="#6dbb63"/>
+    </g>
+  </defs>
+
+  <!-- 天空 -->
+  <rect width="960" height="540" fill="url(#sky)"/>
+  <circle cx="820" cy="88" r="46" fill="#fff3b0" opacity="0.55"/>
+  <circle cx="820" cy="88" r="30" fill="#ffd95a"/>
+
+  <!-- 云 -->
+  <g id="L-clouds" opacity="0.92">
+    <g id="t-clouds">
+      <use href="#cloud" x="60" y="62"/>
+      <use href="#cloud" transform="translate(360,118) scale(0.7)"/>
+      <use href="#cloud" transform="translate(640,48) scale(1.25)"/>
+    </g>
+    <use href="#t-clouds" x="960"/>
+  </g>
+
+  <!-- 远山 -->
+  <g id="L-far">
+    <path id="t-far" fill="#b4d6e8"
+      d="M0,440 L0,395 C80,350 160,340 240,380 C320,410 380,330 480,345 C580,360 620,400 700,385 C800,365 880,440 960,395 L960,440 Z"/>
+    <use href="#t-far" x="960"/>
+  </g>
+
+  <!-- 近处丘陵 -->
+  <g id="L-hills">
+    <path id="t-hills" fill="#93cc80"
+      d="M0,445 L0,410 C120,380 200,385 320,405 C440,425 520,380 640,390 C760,400 840,430 960,410 L960,445 Z"/>
+    <use href="#t-hills" x="960"/>
+  </g>
+
+  <!-- 草地 -->
+  <rect x="0" y="422" width="960" height="20" fill="#a9d88c"/>
+
+  <!-- 树木 -->
+  <g id="L-trees">
+    <g id="t-trees">
+      <use href="#treeA" transform="translate(70,430)"/>
+      <use href="#treeB" transform="translate(230,430) scale(0.9)"/>
+      <use href="#treeA" transform="translate(420,430) scale(1.25)"/>
+      <use href="#treeB" transform="translate(600,430) scale(1.1)"/>
+      <use href="#treeA" transform="translate(760,430) scale(0.85)"/>
+      <use href="#treeB" transform="translate(880,430) scale(0.7)"/>
+    </g>
+    <use href="#t-trees" x="960"/>
+  </g>
+
+  <!-- 路面 -->
+  <rect x="0" y="436" width="960" height="104" fill="url(#road)"/>
+  <rect x="0" y="436" width="960" height="3" fill="#5d6573"/>
+  <line id="dashes" x1="-120" y1="502" x2="1080" y2="502" stroke="#ffffff" stroke-width="5" stroke-dasharray="56 54" opacity="0.9"/>
+
+  <!-- 路边：路桩、路标、灌木 -->
+  <g id="L-road">
+    <g id="t-road">
+      <use href="#post" transform="translate(90,438)"/>
+      <use href="#bush" transform="translate(250,438)"/>
+      <use href="#post" transform="translate(390,438)"/>
+      <use href="#sign" transform="translate(560,438)"/>
+      <use href="#post" transform="translate(690,438)"/>
+      <use href="#bush" transform="translate(850,438) scale(1.2)"/>
+      <use href="#post" transform="translate(990,438)"/>
+    </g>
+    <use href="#t-road" x="1200"/>
+  </g>
+
+  <!-- 速度线 -->
+  <g id="wind" stroke="#ffffff" stroke-width="3" stroke-linecap="round">
+    <line x1="0" y1="150" x2="80" y2="150"/>
+    <line x1="0" y1="215" x2="55" y2="215"/>
+    <line x1="0" y1="330" x2="70" y2="330"/>
+    <line x1="0" y1="275" x2="45" y2="275"/>
+  </g>
+
+  <!-- 自行车 + 鳄鱼 -->
+  <g id="bike" transform="translate(40,0)">
+    <ellipse cx="465" cy="458" rx="200" ry="8" fill="#3d4654" opacity="0.28"/>
+
+    <!-- 远侧：曲柄、踏板、后腿 -->
+    <line id="crankF" x1="452" y1="390" x2="452" y2="390" stroke="#4a515c" stroke-width="6" stroke-linecap="round"/>
+    <g id="pedalF"><rect x="-14" y="-2" width="28" height="5" rx="2" fill="#23272e"/></g>
+    <g id="legF"></g>
+
+    <!-- 车轮 -->
+    <g transform="translate(340,383)">
+      <g id="wheelR"></g>
+      <circle r="7" fill="#4a515c"/>
+    </g>
+    <g transform="translate(590,383)">
+      <g id="wheelF"></g>
+      <circle r="7" fill="#4a515c"/><circle r="3" fill="#c3cad2"/>
+    </g>
+
+    <!-- 车架 -->
+    <g fill="none" stroke="#e5483b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="340" y1="383" x2="452" y2="390"/>
+      <line x1="340" y1="383" x2="422" y2="285"/>
+      <line x1="452" y1="390" x2="422" y2="285"/>
+      <line x1="422" y1="285" x2="558" y2="275"/>
+      <line x1="452" y1="390" x2="565" y2="300"/>
+      <line x1="556" y1="266" x2="566" y2="302"/>
+      <path d="M566,302 Q580,340 590,383"/>
+    </g>
+    <line x1="422" y1="285" x2="419" y2="267" stroke="#aeb7c1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="556" y1="266" x2="551" y2="247" stroke="#aeb7c1" stroke-width="5" stroke-linecap="round"/>
+    <line x1="551" y1="247" x2="569" y2="243" stroke="#23272e" stroke-width="7" stroke-linecap="round"/>
+    <path d="M392,264 C402,259 432,260 449,265 C447,271 436,272 420,271 C408,271 396,270 392,264 Z" fill="#23272e"/>
+
+    <!-- 传动：链条、飞轮、牙盘 -->
+    <path id="chain" d="M340,371 L452,370 A20,20 0 0 1 452,410 L340,395 A12,12 0 0 1 340,371 Z"
+          fill="none" stroke="#3a3f47" stroke-width="3" stroke-dasharray="5 4"/>
+    <g transform="translate(340,383)">
+      <g id="cog">
+        <circle r="10" fill="#aeb7c1" stroke="#4a515c" stroke-width="2"/>
+        <line x1="-9" y1="0" x2="9" y2="0" stroke="#4a515c" stroke-width="2"/>
+        <line x1="0" y1="-9" x2="0" y2="9" stroke="#4a515c" stroke-width="2"/>
+      </g>
+    </g>
+    <g transform="translate(452,390)">
+      <g id="ring">
+        <circle r="18" fill="#d5dbe1" stroke="#4a515c" stroke-width="3"/>
+        <circle cx="11" cy="0" r="2.6" fill="#7c8590"/><circle cx="-11" cy="0" r="2.6" fill="#7c8590"/>
+        <circle cx="0" cy="11" r="2.6" fill="#7c8590"/><circle cx="0" cy="-11" r="2.6" fill="#7c8590"/>
+      </g>
+      <circle r="5.5" fill="#2a2f36"/>
+    </g>
+
+    <!-- 远侧前肢 -->
+    <g id="armF"></g>
+
+    <!-- 鳄鱼躯干（绕车座轻微前后晃动） -->
+    <g id="body">
+      <path id="tailScutes" fill="#3f9a3a" stroke="#1e5128" stroke-width="2" stroke-linejoin="round"/>
+      <path id="tailFill" fill="#58b947"/>
+      <path id="tailBelly" fill="#d9edb0"/>
+      <path id="tailLine" fill="none" stroke="#1e5128" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+
+      <path id="ridge" d="M400,226 C420,214 452,210 480,197 C498,189 512,182 524,174" fill="none" stroke="none"/>
+      <path id="backScutes" fill="#3f9a3a" stroke="#1e5128" stroke-width="2" stroke-linejoin="round"/>
+
+      <path id="torsoFill" fill="#58b947"/>
+      <path fill="#d9edb0" d="M562,205 C550,212 546,224 540,234 C526,250 496,262 462,264 L424,264 C412,265 404,265 396,264 L397,255 C420,256 450,255 470,251 C498,245 520,232 532,218 C538,210 546,202 556,198 Z"/>
+      <path fill="#d9edb0" d="M676,184 C640,191 600,191 566,185 L562,205 C588,205 625,203 660,198 C674,198 681,190 676,184 Z"/>
+      <g fill="#3f9a3a" opacity="0.45">
+        <ellipse cx="450" cy="224" rx="7" ry="3.5" transform="rotate(-18 450 224)"/>
+        <ellipse cx="480" cy="213" rx="6" ry="3" transform="rotate(-24 480 213)"/>
+        <ellipse cx="507" cy="200" rx="5" ry="2.8" transform="rotate(-28 507 200)"/>
+        <ellipse cx="610" cy="173" rx="6" ry="2.5"/>
+        <ellipse cx="634" cy="175" rx="4" ry="2"/>
+      </g>
+      <path id="torsoLine" fill="none" stroke="#1e5128" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"
+        d="M398,227 C420,214 452,210 480,197 C498,189 512,182 524,174 C532,166 538,152 551,149 C560,147 569,150 573,156 C592,161 622,165 648,165 C653,158 665,157 671,163 C681,167 684,177 676,184 C681,190 674,198 660,198 C625,203 588,205 562,205 C550,212 546,224 540,234 C526,250 496,262 462,264 L424,264 C412,265 404,265 396,264"/>
+      <path d="M676,184 C640,191 600,191 566,185 C562,184 559,181 558,177" fill="none" stroke="#1e5128" stroke-width="2.5" stroke-linecap="round"/>
+      <path id="teeth" fill="#ffffff" stroke="#1e5128" stroke-width="1" stroke-linejoin="round"/>
+      <ellipse cx="665" cy="164.5" rx="2.6" ry="1.6" fill="#1e5128"/>
+      <g id="eye">
+        <circle cx="559" cy="159" r="6.5" fill="#fffbe0" stroke="#1e5128" stroke-width="2"/>
+        <ellipse cx="560.5" cy="159" rx="2.2" ry="4.6" fill="#1b1b1b"/>
+        <circle cx="561.6" cy="156.8" r="1.1" fill="#ffffff"/>
+      </g>
+      <g id="lid" visibility="hidden">
+        <circle cx="559" cy="159" r="6.5" fill="#58b947" stroke="#1e5128" stroke-width="2"/>
+        <path d="M553.5,160 Q559,163 564.5,160" fill="none" stroke="#1e5128" stroke-width="1.8" stroke-linecap="round"/>
+      </g>
+    </g>
+
+    <!-- 近侧：曲柄、踏板、后腿、前肢 -->
+    <line id="crankN" x1="452" y1="390" x2="452" y2="390" stroke="#2f343c" stroke-width="6.5" stroke-linecap="round"/>
+    <g id="pedalN"><rect x="-14" y="-2" width="28" height="5" rx="2" fill="#14171b"/></g>
+    <g id="legN"></g>
+    <g id="armN"></g>
+  </g>
+</svg>
+</div>
+
+<div class="ctrl">
+  <label for="speed">骑行速度</label>
+  <input id="speed" type="range" min="0" max="2" step="0.05" value="1">
+  <output id="speedOut">1.00x</output>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  var $ = function (id) { return document.getElementById(id); };
+  function mk(tag, attrs, parent) {
+    var el = document.createElementNS(NS, tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    parent.appendChild(el);
+    return el;
+  }
+  var f1 = function (n) { return n.toFixed(1); };
+
+  /* ---------- 几何与传动参数（单位：viewBox 像素） ---------- */
+  var BB = { x: 452, y: 390 };          // 中轴
+  var CRANK = 32;                        // 曲柄长度
+  var WHEEL_R = 72;                      // 车轮外半径（轮心 y=383，着地 y=455）
+  var RING_R = 20, COG_R = 12;           // 牙盘 / 飞轮半径
+  var GEAR = RING_R / COG_R;             // 传动比：车轮角速度 = 曲柄角速度 × GEAR
+  var CRANK_W = 3.6;                     // 1.00x 时的踏频（rad/s）
+  var PIVOT = { x: 424, y: 262 };        // 躯干晃动支点（车座）
+  var HIP_N = { x: 424, y: 250 }, HIP_F = { x: 430, y: 251 };
+  var SHO_N = { x: 514, y: 216 }, SHO_F = { x: 522, y: 212 };
+  var GRIP_N = { x: 562, y: 243.5 }, GRIP_F = { x: 566, y: 243 };
+  var THIGH = 88, SHIN = 86, UPPER = 32, FORE = 30;
+  var ANKLE = { x: -10, y: -9 };         // 脚踝相对踏板中心（脚掌局部坐标）
+  var OL = '#1e5128', GREEN = '#58b947', DARK = '#3f9a3a';
+
+  /* ---------- 两段骨骼逆运动学：已知两端点求中间关节 ---------- */
+  function ik(a, b, l1, l2, bend) {
+    var dx = b.x - a.x, dy = b.y - a.y;
+    var dist = Math.hypot(dx, dy) || 1e-6;
+    var d = Math.min(Math.max(dist, Math.abs(l1 - l2) + 1e-3), l1 + l2 - 1e-3);
+    var ux = dx / dist, uy = dy / dist;
+    var p = (l1 * l1 - l2 * l2 + d * d) / (2 * d);
+    var h = Math.sqrt(Math.max(0, l1 * l1 - p * p));
+    return { x: a.x + ux * p - uy * h * bend, y: a.y + uy * p + ux * h * bend };
+  }
+  function rot(p, rad) {
+    var c = Math.cos(rad), s = Math.sin(rad), x = p.x - PIVOT.x, y = p.y - PIVOT.y;
+    return { x: PIVOT.x + x * c - y * s, y: PIVOT.y + x * s + y * c };
+  }
+
+  /* ---------- 构建部件 ---------- */
+  function buildWheel(g) {
+    mk('circle', { r: 68, fill: 'none', stroke: '#2a2f36', 'stroke-width': 8 }, g);
+    mk('circle', { r: 62.5, fill: 'none', stroke: '#aeb7c1', 'stroke-width': 3 }, g);
+    for (var i = 0; i < 16; i++) {
+      var a = i * Math.PI / 8, c = Math.cos(a), s = Math.sin(a);
+      mk('line', { x1: f1(6 * c), y1: f1(6 * s), x2: f1(61 * c), y2: f1(61 * s), stroke: '#c3cad2', 'stroke-width': 1.4 }, g);
+    }
+    mk('rect', { x: -3, y: -47, width: 6, height: 15, rx: 2, fill: '#ff9f1c' }, g);
+    mk('rect', { x: -1.5, y: 51, width: 3, height: 10, fill: '#4a515c' }, g);
+  }
+  buildWheel($('wheelR'));
+  buildWheel($('wheelF'));
+
+  // 肢体：先画两段描边再画两段填色，关节处自然融合
+  function buildLimb(g, w1, w2, fill) {
+    function seg(w, col) {
+      return mk('path', { fill: 'none', stroke: col, 'stroke-width': w, 'stroke-linecap': 'round' }, g);
+    }
+    var o1 = seg(w1 + 5, OL), o2 = seg(w2 + 5, OL), a1 = seg(w1, fill), a2 = seg(w2, fill);
+    return function (a, j, b) {
+      var d1 = 'M' + f1(a.x) + ',' + f1(a.y) + 'L' + f1(j.x) + ',' + f1(j.y);
+      var d2 = 'M' + f1(j.x) + ',' + f1(j.y) + 'L' + f1(b.x) + ',' + f1(b.y);
+      o1.setAttribute('d', d1); a1.setAttribute('d', d1);
+      o2.setAttribute('d', d2); a2.setAttribute('d', d2);
+    };
+  }
+  function buildFoot(g, fill) {
+    var f = mk('g', {}, g);
+    mk('path', { d: 'M-18,-3 C-21,-11 -14,-17 -7,-14 L12,-9.5 C18,-8.5 22,-5 21,-2 L-16,-2 Z',
+                 fill: fill, stroke: OL, 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, f);
+    mk('path', { d: 'M20,-5.5 l6,2 l-6,1.6 Z M14,-8 l5,-0.5 l-3,3 Z', fill: '#fffbe0', stroke: OL, 'stroke-width': 1, 'stroke-linejoin': 'round' }, f);
+    return f;
+  }
+  function buildHand(g, fill) {
+    var h = mk('g', {}, g);
+    mk('circle', { r: 7.5, fill: fill, stroke: OL, 'stroke-width': 2.5 }, h);
+    mk('path', { d: 'M-1,-2 q4,1 6,-1 M-2,2.5 q4,1.5 7,-0.5', fill: 'none', stroke: OL, 'stroke-width': 1.4, 'stroke-linecap': 'round' }, h);
+    return h;
+  }
+
+  var legs = [
+    { hip: HIP_F, phase: Math.PI, limb: buildLimb($('legF'), 22, 16, DARK), foot: buildFoot($('legF'), DARK), crank: $('crankF'), pedal: $('pedalF') },
+    { hip: HIP_N, phase: 0,       limb: buildLimb($('legN'), 22, 16, GREEN), foot: buildFoot($('legN'), GREEN), crank: $('crankN'), pedal: $('pedalN') }
+  ];
+  var arms = [
+    { sho: SHO_F, grip: GRIP_F, limb: buildLimb($('armF'), 13, 11, DARK), hand: buildHand($('armF'), DARK) },
+    { sho: SHO_N, grip: GRIP_N, limb: buildLimb($('armN'), 13, 11, GREEN), hand: buildHand($('armN'), GREEN) }
+  ];
+  arms.forEach(function (a) { a.hand.setAttribute('transform', 'translate(' + a.grip.x + ',' + a.grip.y + ')'); });
+
+  // 躯干填色 = 轮廓线闭合
+  $('torsoFill').setAttribute('d', $('torsoLine').getAttribute('d') + ' Z');
+
+  // 背部鳞甲（沿背脊曲线采样）
+  (function () {
+    var ridge = $('ridge'), len = ridge.getTotalLength(), d = '', n = 9, base = 11;
+    for (var i = 0; i < n; i++) {
+      var s0 = 6 + i * (len - 12 - base) / (n - 1);
+      var a = ridge.getPointAtLength(s0), b = ridge.getPointAtLength(s0 + base);
+      var tx = b.x - a.x, ty = b.y - a.y, l = Math.hypot(tx, ty); tx /= l; ty /= l;
+      var nx = ty, ny = -tx;                       // 指向背部外侧
+      var hgt = 8 - Math.abs(i - 4) * 0.5;
+      d += 'M' + f1(a.x - nx * 2) + ',' + f1(a.y - ny * 2) +
+           'L' + f1((a.x + b.x) / 2 + nx * hgt) + ',' + f1((a.y + b.y) / 2 + ny * hgt) +
+           'L' + f1(b.x - nx * 2) + ',' + f1(b.y - ny * 2) + 'Z';
+    }
+    $('backScutes').setAttribute('d', d);
+  })();
+
+  // 牙齿（沿嘴线三次贝塞尔采样）
+  (function () {
+    var P = [[676, 184], [640, 191], [600, 191], [566, 185]], d = '';
+    function at(t) {
+      var u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, e = t * t * t;
+      return [a * P[0][0] + b * P[1][0] + c * P[2][0] + e * P[3][0], a * P[0][1] + b * P[1][1] + c * P[2][1] + e * P[3][1]];
+    }
+    [0.08, 0.2, 0.32, 0.44, 0.56, 0.68, 0.8].forEach(function (t) {
+      var p = at(t);
+      d += 'M' + f1(p[0] - 3.5) + ',' + f1(p[1]) + 'L' + f1(p[0]) + ',' + f1(p[1] + 6) + 'L' + f1(p[0] + 3.5) + ',' + f1(p[1]) + 'Z';
+    });
+    [0.14, 0.38, 0.62].forEach(function (t) {
+      var p = at(t);
+      d += 'M' + f1(p[0] - 3) + ',' + f1(p[1] + 0.5) + 'L' + f1(p[0]) + ',' + f1(p[1] - 5) + 'L' + f1(p[0] + 3) + ',' + f1(p[1] + 0.5) + 'Z';
+    });
+    $('teeth').setAttribute('d', d);
+  })();
+
+  /* ---------- 尾巴：沿脊线逐帧生成，行波式上下摆动 ---------- */
+  var TN = 22, tailEls = { sc: $('tailScutes'), fill: $('tailFill'), belly: $('tailBelly'), line: $('tailLine') };
+  function updateTail(psi) {
+    var P = [], top = [], bot = [], mid = [], nrm = [], i, s;
+    for (i = 0; i <= TN; i++) {
+      s = i / TN;
+      P.push([410 - 198 * s, 245 + 12 * s * s + 13 * Math.pow(s, 1.3) * Math.sin(psi - 2.6 * s)]);
+    }
+    for (i = 0; i <= TN; i++) {
+      s = i / TN;
+      var a = P[Math.max(0, i - 1)], b = P[Math.min(TN, i + 1)];
+      var tx = b[0] - a[0], ty = b[1] - a[1], l = Math.hypot(tx, ty); tx /= l; ty /= l;
+      var nx = -ty, ny = tx;                       // 指向上方
+      var w = 20 * Math.pow(1 - s, 0.85) + 0.8;
+      nrm.push([nx, ny]);
+      top.push([P[i][0] + nx * w, P[i][1] + ny * w]);
+      bot.push([P[i][0] - nx * w, P[i][1] - ny * w]);
+      mid.push([P[i][0] - nx * w * 0.3, P[i][1] - ny * w * 0.3]);
+    }
+    function poly(arr, rev) {
+      var out = '';
+      for (var k = 0; k < arr.length; k++) {
+        var p = arr[rev ? arr.length - 1 - k : k];
+        out += (k ? 'L' : '') + f1(p[0]) + ',' + f1(p[1]);
+      }
+      return out;
+    }
+    var edge = 'M' + poly(top, false) + 'L' + poly(bot, true);
+    tailEls.fill.setAttribute('d', edge + 'Z');
+    tailEls.line.setAttribute('d', edge);
+    tailEls.belly.setAttribute('d', 'M' + poly(bot, false) + 'L' + poly(mid, true) + 'Z');
+    var d = '';
+    for (i = 1; i < TN - 2; i++) {
+      s = (i + 0.5) / TN;
+      var n = nrm[i], h = 3 + 6 * (1 - s), p0 = top[i], p1 = top[i + 1];
+      d += 'M' + f1(p0[0] - n[0] * 2) + ',' + f1(p0[1] - n[1] * 2) +
+           'L' + f1((p0[0] + p1[0]) / 2 + n[0] * h) + ',' + f1((p0[1] + p1[1]) / 2 + n[1] * h) +
+           'L' + f1(p1[0] - n[0] * 2) + ',' + f1(p1[1] - n[1] * 2) + 'Z';
+    }
+    tailEls.sc.setAttribute('d', d);
+  }
+
+  /* ---------- 视差图层：f 为相对地面速度的比例，w 为平铺宽度 ---------- */
+  var layers = [
+    { el: $('L-clouds'), f: 0.03, w: 960 },
+    { el: $('L-far'),    f: 0.07, w: 960 },
+    { el: $('L-hills'),  f: 0.18, w: 960 },
+    { el: $('L-trees'),  f: 0.5,  w: 960 },
+    { el: $('L-road'),   f: 1,    w: 1200 },
+    { el: $('dashes'),   f: 1,    w: 110 }
+  ];
+  var windLines = Array.prototype.slice.call($('wind').children);
+
+  var els = { wheelR: $('wheelR'), wheelF: $('wheelF'), cog: $('cog'), ring: $('ring'), chain: $('chain'), body: $('body'), lid: $('lid'), eye: $('eye') };
+  var speedIn = $('speed'), speedOut = $('speedOut');
+  var speed = 1, theta = -0.4, dist = 0, last = 0;
+  speedIn.addEventListener('input', function () {
+    speed = parseFloat(speedIn.value);
+    speedOut.textContent = speed.toFixed(2) + 'x';
+  });
+
+  function frame(t) {
+    if (!last) last = t;
+    var dt = Math.min(0.05, (t - last) / 1000); last = t;
+
+    // 传动链：曲柄角 → 牙盘 → 链条 → 飞轮/车轮 → 地面位移
+    var w = CRANK_W * speed;
+    theta += w * dt;
+    var wheelDeg = (theta * GEAR * 180 / Math.PI) % 360;
+    dist += w * GEAR * WHEEL_R * dt;
+
+    els.wheelR.setAttribute('transform', 'rotate(' + wheelDeg.toFixed(2) + ')');
+    els.wheelF.setAttribute('transform', 'rotate(' + wheelDeg.toFixed(2) + ')');
+    els.cog.setAttribute('transform', 'rotate(' + wheelDeg.toFixed(2) + ')');
+    els.ring.setAttribute('transform', 'rotate(' + ((theta * 180 / Math.PI) % 360).toFixed(2) + ')');
+    els.chain.setAttribute('stroke-dashoffset', (-((theta * RING_R) % 9)).toFixed(2));
+
+    // 躯干随踩踏轻微晃动（支点在车座）
+    var beta = Math.sin(theta * 2 + 0.6) * 0.9 * Math.PI / 180;
+    els.body.setAttribute('transform', 'rotate(' + (beta * 180 / Math.PI).toFixed(3) + ' ' + PIVOT.x + ' ' + PIVOT.y + ')');
+    updateTail(theta);
+
+    // 后腿：踏板位置 → 脚掌姿态 → 脚踝 → IK 解出膝盖
+    legs.forEach(function (L) {
+      var a = theta + L.phase;
+      var px = BB.x + CRANK * Math.cos(a), py = BB.y + CRANK * Math.sin(a);
+      var phi = 0.08 + 0.16 * Math.sin(a - 0.3);
+      var c = Math.cos(phi), s = Math.sin(phi);
+      var ankle = { x: px + ANKLE.x * c - ANKLE.y * s, y: py + ANKLE.x * s + ANKLE.y * c };
+      var hip = rot(L.hip, beta);
+      L.limb(hip, ik(hip, ankle, THIGH, SHIN, -1), ankle);
+      var tf = 'translate(' + px.toFixed(2) + ',' + py.toFixed(2) + ') rotate(' + (phi * 180 / Math.PI).toFixed(2) + ')';
+      L.foot.setAttribute('transform', tf);
+      L.pedal.setAttribute('transform', tf);
+      L.crank.setAttribute('x2', px.toFixed(2));
+      L.crank.setAttribute('y2', py.toFixed(2));
+    });
+
+    // 前肢：肩随躯干移动，手固定在车把，IK 解出肘部
+    arms.forEach(function (A) {
+      var sho = rot(A.sho, beta);
+      A.limb(sho, ik(sho, A.grip, UPPER, FORE, 1), A.grip);
+    });
+
+    // 眨眼
+    var blink = (t / 1000) % 3.6 > 3.45;
+    els.lid.setAttribute('visibility', blink ? 'visible' : 'hidden');
+    els.eye.setAttribute('visibility', blink ? 'hidden' : 'visible');
+
+    // 视差滚动
+    layers.forEach(function (Ly) {
+      Ly.el.setAttribute('transform', 'translate(' + (-((dist * Ly.f) % Ly.w)).toFixed(2) + ',0)');
+    });
+    windLines.forEach(function (ln, i) {
+      var span = 1250, x = 1010 - ((dist * 1.25 + i * 330) % span);
+      ln.setAttribute('transform', 'translate(' + x.toFixed(1) + ',0)');
+      ln.setAttribute('opacity', (Math.min(1, speed) * 0.55).toFixed(2));
+    });
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

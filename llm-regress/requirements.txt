@@ -1,0 +1,4 @@
+pyyaml>=6.0
+python-dotenv>=1.0
+zhipuai>=2.1
+scikit-learn>=1.3

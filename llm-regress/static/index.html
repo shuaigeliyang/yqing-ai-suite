@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>LLM 回归评测 · 门禁大盘</title>
+<script src="/static/vendor/vue.global.prod.js"></script>
+<script src="/static/vendor/axios.min.js"></script>
+<script src="/static/vendor/echarts.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", sans-serif; background: #0b1220; color: #dbe4f3; }
+  header { display: flex; justify-content: space-between; align-items: center;
+           padding: 14px 24px; background: #0f172a; border-bottom: 1px solid #1e293b; }
+  header h1 { font-size: 18px; color: #fff; }
+  header .dim { color: #64748b; font-size: 12px; }
+  .wrap { padding: 18px 24px; max-width: 1180px; margin: 0 auto; }
+  .banner { display: flex; align-items: center; gap: 14px; border-radius: 10px;
+            padding: 14px 20px; margin-bottom: 16px; font-size: 15px; }
+  .banner.blocked { background: linear-gradient(90deg, #451a1a, #7f1d1d); border: 1px solid #b91c1c; }
+  .banner.passed { background: linear-gradient(90deg, #14352a, #14532d); border: 1px solid #16a34a; }
+  .banner .mark { font-size: 26px; }
+  .banner b { font-size: 17px; color: #fff; }
+  .banner .sub { color: #cbd5e1; font-size: 13px; }
+  .ctrl { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .ctrl select, .ctrl input { background: #0f172a; color: #dbe4f3; border: 1px solid #334155;
+       border-radius: 6px; padding: 7px 10px; font-size: 13px; }
+  .ctrl input { width: 64px; }
+  .btn { background: #2563eb; color: #fff; border: 0; border-radius: 6px; padding: 8px 18px;
+         cursor: pointer; font-size: 13px; }
+  .btn.ghost { background: transparent; border: 1px solid #334155; color: #94a3b8; }
+  .btn:disabled { background: #1e3a8a; cursor: not-allowed; }
+  .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 16px; }
+  .kpi { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 12px 14px; }
+  .kpi .v { font-size: 22px; font-weight: 700; color: #fff; }
+  .kpi .l { font-size: 12px; color: #64748b; margin-top: 3px; }
+  .red { color: #f87171 !important; } .green { color: #4ade80 !important; }
+  .blue { color: #60a5fa !important; } .amber { color: #fbbf24 !important; }
+  .grid { display: grid; grid-template-columns: 5fr 7fr; gap: 14px; }
+  .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px;
+          margin-bottom: 14px; }
+  .card h2 { font-size: 14px; color: #93c5fd; margin-bottom: 10px; font-weight: 600; }
+  #chart { height: 300px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid #1e293b; text-align: left; }
+  th { color: #64748b; font-weight: 500; position: sticky; top: 0; background: #0f172a; }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11.5px; }
+  .regressed { background: #7f1d1d; color: #fecaca; }
+  .improved { background: #14532d; color: #bbf7d0; }
+  .new { background: #1e3a8a; color: #bfdbfe; }
+  .still_pass { background: #1e293b; color: #94a3b8; }
+  .still_fail { background: #3f1d1d; color: #fca5a5; }
+  .tblwrap { max-height: 430px; overflow: auto; }
+  .dim { color: #64748b; font-size: 12px; }
+  details { margin-top: 10px; } summary { cursor: pointer; color: #60a5fa; font-size: 13px; }
+  pre { background: #020617; border: 1px solid #1e293b; border-radius: 8px; padding: 10px;
+        font-size: 12px; max-height: 220px; overflow: auto; color: #a5b4fc; white-space: pre-wrap; }
+  .fp { font-size: 12px; color: #94a3b8; }
+  .fp b { color: #e2e8f0; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div>
+      <h1>LLM 回归评测 · 门禁大盘</h1>
+      <div class="dim">llm-regress gate console ｜ 双引擎判分 · 基线三色 diff · 退出码门禁</div>
+    </div>
+    <div class="fp" v-if="cur">
+      <b>{{ fp.target || '?' }}</b> / {{ fp.glm_model || '—' }}
+      <span v-if="fp.embed_engine"> / {{ fp.embed_engine }}</span>
+    </div>
+  </header>
+  <div class="wrap">
+    <div v-if="cur" :class="['banner', blocked ? 'blocked' : 'passed']">
+      <span class="mark">{{ blocked ? '🚫' : '✅' }}</span>
+      <div>
+        <b>{{ blocked ? '门禁拦截：存在退化用例' : '门禁通过：无退化' }}</b>
+        <div class="sub">{{ cur.created_at }} ｜ 通过 {{ cur.stats.pass }}/{{ cur.stats.total }}（{{ cur.stats.pass_rate }}）
+          ｜ 退化 {{ cur.stats.regressed }} · 提升 {{ cur.stats.improved }} · 新增 {{ cur.stats.new }} ｜ 退出码 {{ rcHint }}</div>
+      </div>
+    </div>
+
+    <div class="ctrl">
+      <label class="dim">报告</label>
+      <select v-model="selected" @change="load" style="max-width:340px">
+        <option v-for="r in reports" :key="r.file" :value="r.file">{{ r.created_at }}（{{ r.stats.pass }}/{{ r.stats.total }}）</option>
+      </select>
+      <label class="dim">被测</label>
+      <select v-model="target">
+        <option value="rag">rag · 检索增强（主力）</option>
+        <option value="svm">svm · 本地分类器（退化注入）</option>
+      </select>
+      <label class="dim">条数</label>
+      <input type="number" v-model="limit" min="1" max="20">
+      <button class="btn" :disabled="running" @click="runRound">
+        {{ running ? '运行中…' : '▶ 跑一轮（写报告+比基线）' }}</button>
+      <button class="btn ghost" @click="list">刷新列表</button>
+    </div>
+
+    <div class="kpis" v-if="cur">
+      <div class="kpi"><div class="v">{{ cur.stats.pass_rate }}</div><div class="l">通过率</div></div>
+      <div class="kpi"><div class="v red">{{ cur.stats.regressed }}</div><div class="l">🔴 退化（拦截依据）</div></div>
+      <div class="kpi"><div class="v green">{{ cur.stats.improved }}</div><div class="l">🟢 提升</div></div>
+      <div class="kpi"><div class="v blue">{{ cur.stats.new }}</div><div class="l">🆕 新增</div></div>
+      <div class="kpi"><div class="v">{{ cur.stats.still }}</div><div class="l">⬜ 持平</div></div>
+      <div class="kpi"><div class="v amber">{{ worstTag || '—' }}</div><div class="l">最弱类别（通过率）</div></div>
+    </div>
+
+    <div class="grid" v-if="cur">
+      <div class="card">
+        <h2>标签聚合 · 哪类内容被打穿（通过率升序）</h2>
+        <div id="chart"></div>
+      </div>
+      <div class="card">
+        <h2>三色用例 diff
+          <select v-model="tagFilter" style="float:right;background:#0b1220;color:#dbe4f3;border:1px solid #334155;border-radius:6px;font-size:12px;padding:3px 6px">
+            <option value="">全部标签</option>
+            <option v-for="t in allTags" :key="t" :value="t">{{ t }}</option>
+          </select>
+        </h2>
+        <div class="tblwrap">
+          <table>
+            <thead><tr><th>状态</th><th>用例</th><th>标签</th><th>输出 label</th><th>耗时s</th></tr></thead>
+            <tbody>
+              <tr v-for="r in shownRows" :key="r.id">
+                <td><span :class="['pill', r.status]">{{ zh[r.status] }}</span></td>
+                <td class="dim">{{ r.id }}</td>
+                <td class="dim">{{ r.tags.filter(t => t !== 'motive').join(',') || '—' }}</td>
+                <td>{{ r.label }}</td>
+                <td class="dim">{{ r.dur }}</td>
+              </tr>
+              <tr v-if="!shownRows.length"><td colspan="5" class="dim">该筛选下暂无用例</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" v-if="runLog">
+      <h2>最近一轮运行日志（runner 子进程输出）</h2>
+      <pre>{{ runLog }}</pre>
+    </div>
+  </div>
+</div>
+<script>
+const { createApp, ref, computed } = Vue;
+createApp({
+  setup() {
+    const reports = ref([]), selected = ref(''), cur = ref(null);
+    const target = ref('svm'), limit = ref(5), running = ref(false), runLog = ref('');
+    const zh = { regressed: '退化', improved: '提升', new: '新增', still_pass: '持平', still_fail: '挂' };
+
+    const fp = computed(() => (cur.value && cur.value.fingerprint) || {});
+    const blocked = computed(() => !!(cur.value && cur.value.stats.regressed > 0));
+    const rcHint = computed(() => blocked.value ? 1 : 0);
+
+    async function list() {
+      const r = (await axios.get('/api/reports')).data;
+      reports.value = r.data;
+      if (reports.value.length && !reports.value.some(x => x.file === selected.value)) {
+        selected.value = reports.value[0].file;   // mtime 最新在前
+        await load();
+      }
+    }
+    async function load() {
+      if (!selected.value) return;
+      const r = (await axios.get('/api/report/' + encodeURIComponent(selected.value))).data;
+      cur.value = r.data;
+      setTimeout(drawChart, 50);
+    }
+    const allTags = computed(() => {
+      const s = new Set();
+      (cur.value ? cur.value.rows : []).forEach(r => r.tags.forEach(t => { if (t !== 'motive') s.add(t); }));
+      return [...s].sort();
+    });
+    const tagFilter = ref('');
+    const shownRows = computed(() => {
+      const rows = (cur.value ? cur.value.rows : [])
+        .filter(r => !tagFilter.value || r.tags.includes(tagFilter.value));
+      const order = { regressed: 0, still_fail: 1, new: 2, improved: 3, still_pass: 4 };
+      return rows.slice().sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
+    });
+    const worstTag = computed(() => {
+      const m = {};
+      (cur.value ? cur.value.rows : []).forEach(r => {
+        r.tags.filter(t => t !== 'motive').forEach(t => {
+          m[t] = m[t] || [0, 0];
+          m[t][1]++;
+          if (['still_pass', 'improved', 'new'].includes(r.status)) m[t][0]++;
+        });
+      });
+      let worst = '', rate = 1;
+      for (const [t, [p, n]] of Object.entries(m)) { if (n && p / n < rate) { rate = p / n; worst = t; } }
+      return worst ? `${worst} ${Math.round(rate * 100)}%` : '';
+    });
+
+    function drawChart() {
+      const el = document.getElementById('chart');
+      if (!el || !cur.value) return;
+      const m = {};
+      cur.value.rows.forEach(r => r.tags.filter(t => t !== 'motive').forEach(t => {
+        m[t] = m[t] || [0, 0];
+        m[t][1]++;
+        if (['still_pass', 'improved', 'new'].includes(r.status)) m[t][0]++;
+      }));
+      const keys = Object.keys(m).sort((a, b) => m[a][0] / m[a][1] - m[b][0] / m[b][1]);
+      const chart = echarts.init(el);
+      chart.setOption({
+        backgroundColor: 'transparent',
+        grid: { left: 90, right: 40, top: 10, bottom: 26 },
+        tooltip: { trigger: 'axis', formatter: p => `${p[0].name}：${m[p[0].name][0]}/${m[p[0].name][1]}（${p[0].value}%）` },
+        xAxis: { type: 'value', max: 100, axisLabel: { color: '#64748b' }, splitLine: { lineStyle: { color: '#1e293b' } } },
+        yAxis: { type: 'category', data: keys, axisLabel: { color: '#cbd5e1' } },
+        series: [{
+          type: 'bar', data: keys.map(k => ({
+            value: Math.round(m[k][0] / m[k][1] * 100),
+            itemStyle: { color: m[k][0] / m[k][1] < 0.5 ? '#ef4444' : m[k][0] / m[k][1] < 0.8 ? '#f59e0b' : '#22c55e' }
+          })),
+          barWidth: 16, label: { show: true, position: 'right', color: '#94a3b8', formatter: '{c}%' }
+        }]
+      });
+    }
+
+    async function runRound() {
+      running.value = true; runLog.value = '';
+      try {
+        const r = (await axios.post('/api/run', { target: target.value, limit: +limit.value }, { timeout: 620000 })).data;
+        runLog.value = r.data.log || '(无输出)';
+        await list();
+      } catch (e) { runLog.value = '运行失败：' + e.message; }
+      running.value = false;
+    }
+
+    list();
+    return { reports, selected, cur, target, limit, running, runLog, zh, fp, blocked, rcHint,
+             allTags, tagFilter, shownRows, worstTag, list, load, runRound };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

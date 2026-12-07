@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>舆情检测引擎 · 控制台</title>
+<script src="/static/vendor/vue.global.prod.js"></script>
+<script src="/static/vendor/axios.min.js"></script>
+<script src="/static/vendor/echarts.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", sans-serif; background: #f0f2f5; color: #333; }
+  #app { display: flex; min-height: 100vh; }
+  /* ---- 侧边栏 ---- */
+  .side { width: 200px; background: #1f2d3d; color: #cfd8e3; display: flex; flex-direction: column;
+          position: fixed; top: 0; bottom: 0; left: 0; }
+  .side .logo { padding: 18px 16px; font-size: 15px; font-weight: 600; color: #fff;
+                border-bottom: 1px solid #2d3d52; }
+  .side .logo small { display: block; font-size: 11px; color: #7f95ad; font-weight: 400; margin-top: 3px; }
+  .menu { flex: 1; padding: 10px 0; }
+  .mi { padding: 11px 20px; cursor: pointer; font-size: 13.5px; display: flex; gap: 9px; align-items: center;
+        border-left: 3px solid transparent; }
+  .mi:hover { background: #2d3d52; }
+  .mi.on { background: #2d3d52; color: #fff; border-left-color: #409eff; }
+  .side .foot { padding: 12px 16px; font-size: 11px; color: #7f95ad; border-top: 1px solid #2d3d52; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #67c23a; margin-right: 5px; }
+  .dot.off { background: #f56c6c; }
+  /* ---- 主区 ---- */
+  .main { flex: 1; margin-left: 200px; padding: 18px 22px; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .top h2 { font-size: 17px; color: #1f2d3d; }
+  .top .who { font-size: 12.5px; color: #909399; }
+  .card { background: #fff; border-radius: 10px; padding: 18px 20px; margin-bottom: 16px;
+          box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .card h3 { font-size: 14px; color: #2e5395; margin-bottom: 12px; }
+  textarea { width: 100%; border: 1px solid #dcdfe6; border-radius: 8px; padding: 10px;
+             font-size: 13.5px; font-family: inherit; outline: none; resize: vertical; }
+  textarea:focus { border-color: #409eff; }
+  button { border: none; background: #409eff; color: #fff; border-radius: 8px; padding: 9px 20px;
+           cursor: pointer; font-size: 13.5px; }
+  button:disabled { background: #a0cfff; cursor: not-allowed; }
+  button.ghost { background: #fff; color: #606266; border: 1px solid #dcdfe6; }
+  .row { display: flex; gap: 12px; align-items: flex-start; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: #fff; border-radius: 10px; padding: 14px 16px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .kpi .v { font-size: 24px; font-weight: 700; color: #2e5395; }
+  .kpi .l { font-size: 12px; color: #909399; margin-top: 2px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid #ebeef5; text-align: left; }
+  th { color: #909399; font-weight: 500; white-space: nowrap; }
+  .tag { display: inline-block; padding: 1px 9px; border-radius: 3px; font-size: 12px; color: #fff; }
+  .HIGH, .疑似造谣, .疑似反串, .warn1 { background: #f56c6c; }
+  .MID, .拱火引战, .夸大误导 { background: #e6a23c; }
+  .LOW, .过激但真诚, .钓鱼提问 { background: #409eff; }
+  .水军刷评, .反串黑 { background: #9256d9; }
+  .正常发言, .确有其事 { background: #67c23a; }
+  .无法判断, .证据不足, .unknown { background: #909399; }
+  .res { margin-top: 14px; border: 1px solid #ebeef5; border-radius: 10px; padding: 14px 16px; background: #f8fbff; }
+  .res .big { font-size: 16px; font-weight: 700; color: #1f2d3d; margin-bottom: 6px; }
+  .res .line { font-size: 13px; line-height: 1.8; color: #555; }
+  select, input { border: 1px solid #dcdfe6; border-radius: 6px; padding: 7px 9px; font-size: 13px; outline: none; }
+  .pager { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 12.5px; color: #909399; }
+  .chart { height: 300px; }
+  .muted { color: #909399; font-size: 12px; }
+  /* ---- 登录 ---- */
+  .login-mask { position: fixed; inset: 0; background: #16222f; display: flex; align-items: center;
+                justify-content: center; z-index: 100; }
+  .login-box { width: 370px; background: #fff; border-radius: 14px; padding: 34px 36px;
+               box-shadow: 0 18px 60px rgba(0,0,0,.45); }
+  .login-box h2 { text-align: center; color: #1f2d3d; font-size: 18px; margin-bottom: 4px; }
+  .login-box .sub { text-align: center; font-size: 12px; color: #909399; margin-bottom: 18px; }
+  .login-box input { width: 100%; margin: 6px 0; padding: 10px; }
+  .login-box button { width: 100%; margin-top: 10px; padding: 11px; }
+  .login-err { color: #f56c6c; font-size: 12.5px; min-height: 18px; margin-top: 8px; }
+  .offline-link { text-align: center; font-size: 12px; color: #909399; margin-top: 10px; cursor: pointer; }
+  .offline-link:hover { color: #409eff; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid #cfe3ff;
+          border-top-color: #409eff; border-radius: 50%; animation: r 0.8s linear infinite;
+          vertical-align: -2px; margin-right: 6px; }
+  @keyframes r { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- 登录层 -->
+  <div v-if="!user" class="login-mask">
+    <div class="login-box">
+      <h2>🛡 舆情检测引擎</h2>
+      <div class="sub">账号与业务平台通用（admin / auditor）· 单点登录</div>
+      <input v-model.trim="loginForm.username" placeholder="用户名" @keyup.enter="doLogin">
+      <input v-model.trim="loginForm.password" type="password" placeholder="密码" @keyup.enter="doLogin">
+      <button :disabled="loginBusy" @click="doLogin">{{ loginBusy ? '验证中…' : '登 录' }}</button>
+      <div class="login-err">{{ loginErr }}</div>
+      <div class="offline-link" @click="offline">平台没开？进入离线体验模式 →</div>
+    </div>
+  </div>
+
+  <template v-else>
+    <aside class="side">
+      <div class="logo">🛡 舆情检测引擎<small>Rumor Screening &amp; Deep-Fact Console · :8300</small></div>
+      <div class="menu">
+        <div v-for="m in menus" :key="m.key" :class="['mi', { on: view === m.key }]" @click="onNav(m.key)">
+          <span>{{ m.icon }}</span><span>{{ m.name }}</span>
+        </div>
+      </div>
+      <div class="foot">
+        <div><span class="dot" :class="{ off: !apiOk }"></span>引擎服务 {{ apiOk ? '运行中' : '离线' }}</div>
+        <div style="margin-top:6px">{{ user }}（{{ role || '离线模式' }}）· 退出</div>
+        <div style="margin-top:6px"><a href="/docs" style="color:#7f95ad">OpenAPI 文档 →</a></div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="top">
+        <h2>{{ menus.find(m => m.key === view).name }}</h2>
+        <span class="who">算法服务 :8300 ｜ 业务平台 :8400 编排本引擎</span>
+      </div>
+
+      <!-- 初筛 -->
+      <div v-if="view === 'screen'">
+        <div class="card">
+          <h3>动机初筛 · 检索增强 ICL（秒级，判定发言动机七分类）</h3>
+          <textarea v-model="screenText" rows="4" maxlength="2000"
+                    placeholder="粘贴待检测的社媒文本…&#10;示例：不懂就问，为什么X地人素质都那么差"></textarea>
+          <div class="row" style="margin-top:10px">
+            <button :disabled="screenBusy || !screenText.trim()" @click="runScreen">
+              {{ screenBusy ? '检测中…' : '开始初筛' }}</button>
+            <span class="muted">每次检测自动落库，可在「历史记录」查看</span>
+          </div>
+          <div v-if="screenRes" class="res">
+            <div class="big">判定：<span class="tag" :class="screenRes.label_zh">{{ screenRes.label_zh }}</span>
+              ｜ 置信度 <b>{{ screenRes.confidence }}</b>
+              ｜ 路由 <span class="muted">{{ screenRes.route === 'fast' ? '快速放行' : '建议深查' }}</span>
+              <span v-if="screenRes.warn" class="tag HIGH" style="margin-left:8px">⚠ 预警</span></div>
+            <div class="line">判定依据：{{ screenRes.reason || '—' }}</div>
+            <div class="line" v-if="screenRes.neighbors && screenRes.length !== 0">
+              相似判例：<span v-for="(n, i) in screenRes.neighbors" :key="i" class="muted">
+                [{{ n.label }}] {{ n.text }}（{{ n.score }}）　</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 深查 -->
+      <div v-if="view === 'deep'">
+        <div class="card">
+          <h3>事实深查 · 五节点流水线（联网取证，约 1~2 分钟）</h3>
+          <textarea v-model="deepText" rows="4" maxlength="2000"
+                    placeholder="粘贴待核查的信息…&#10;示例：紧急通知：我市供电局明日起分片区停电…"></textarea>
+          <div class="row" style="margin-top:10px">
+            <input v-model.trim="deepIdentity" placeholder="发布者声称的身份（可空）" style="flex:1">
+            <label class="muted" style="white-space:nowrap"><input type="checkbox" v-model="deepComment"> 评论区样本</label>
+            <button :disabled="deepBusy || !deepText.trim()" @click="runDeep">
+              {{ deepBusy ? '联网取证中…' : '开始深查' }}</button>
+          </div>
+          <div v-if="deepBusy" class="res"><span class="spin"></span>
+            蕾姆正在：拆解声明 → 双视角检索 → 逐条核验 → 反串分析 → 综合裁决，约 1~2 分钟，请勿关闭页面…</div>
+          <div v-if="deepRes" class="res">
+            <div class="big">裁决：<span class="tag" :class="deepRes.final_verdict.label">{{ deepRes.final_verdict.label }}</span>
+              <span v-if="['疑似造谣','疑似反串','夸大误导'].includes(deepRes.final_verdict.label)"
+                    class="tag HIGH">⚠ 高危预警</span>
+              ｜ 置信 <b>{{ deepRes.final_verdict.confidence }}</b></div>
+            <div class="line">{{ deepRes.final_verdict.summary }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 批量 -->
+      <div v-if="view === 'batch'">
+        <div class="card">
+          <h3>批量初筛 · 4 路并发（每行一条，至多 50 条，逐条落库）</h3>
+          <textarea v-model="batchText" rows="8"
+                    placeholder="每行一条待检测文本，例如：&#10;XX品牌yyds，无脑冲就完了&#10;不懂就问，为什么X地人素质都那么差&#10;今天天气不错出去走了走"></textarea>
+          <div class="row" style="margin-top:10px">
+            <button :disabled="batchBusy || !batchText.trim()" @click="runBatch">
+              {{ batchBusy ? '并发检测中…' : '批量检测' }}</button>
+            <button class="ghost" @click="$refs.file.click()">上传 txt</button>
+            <input ref="file" type="file" accept=".txt" style="display:none" @change="loadFile">
+            <button v-if="batchRows.length" class="ghost" @click="exportCsv">导出 CSV</button>
+            <span v-if="batchRows.length" class="muted">
+              共 {{ batchTotal }} 条 ｜ ⚠ 预警 {{ batchWarn }} 条</span>
+          </div>
+          <div v-if="batchRows.length" class="res" style="padding:0; background:#fff">
+            <table>
+              <thead><tr><th>#</th><th>文本</th><th>动机</th><th>置信</th><th>预警</th><th>依据</th></tr></thead>
+              <tbody>
+                <tr v-for="(r, i) in batchRows" :key="i">
+                  <td class="muted">{{ i + 1 }}</td>
+                  <td>{{ r.text.slice(0, 42) }}{{ r.text.length > 42 ? '…' : '' }}</td>
+                  <td><span class="tag" :class="r.label_zh || 'unknown'">{{ r.label_zh || (r.ok ? '—' : '失败') }}</span></td>
+                  <td>{{ r.confidence ?? '—' }}</td>
+                  <td>{{ r.warn ? '⚠' : '' }}</td>
+                  <td class="muted">{{ r.reason || r.error || '' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 历史 -->
+      <div v-if="view === 'history'">
+        <div class="card">
+          <h3>检测历史 · SQLite 持久化（重启不丢）</h3>
+          <div class="row" style="margin-bottom:10px">
+            <select v-model="histKind" @change="loadHistory(1)">
+              <option value="">全部类型</option><option value="screen">初筛</option><option value="deep">深查</option>
+            </select>
+            <select v-model="histLabel" @change="loadHistory(1)">
+              <option value="">全部标签</option>
+              <option v-for="l in labelOptions" :key="l" :value="l">{{ l }}</option>
+            </select>
+            <button class="ghost" @click="loadHistory(1)">刷新</button>
+            <span class="muted">共 {{ histTotal }} 条</span>
+          </div>
+          <table>
+            <thead><tr><th>时间</th><th>类型</th><th>结论</th><th>置信</th><th>预警</th><th>来源</th><th>文本</th></tr></thead>
+            <tbody>
+              <tr v-for="r in histRows" :key="r.id">
+                <td class="muted">{{ r.ts }}</td>
+                <td>{{ r.kind === 'screen' ? '初筛' : '深查' }}</td>
+                <td><span class="tag" :class="zhLabel(r.label)">{{ zhLabel(r.label) }}</span></td>
+                <td>{{ r.confidence ?? '—' }}</td>
+                <td>{{ r.warn ? '⚠' : '' }}</td>
+                <td class="muted">{{ r.caller }}</td>
+                <td class="muted">{{ (r.text || '').slice(0, 36) }}…</td>
+              </tr>
+              <tr v-if="!histRows.length"><td colspan="7" class="muted">暂无记录——去初筛/批量页跑几条吧</td></tr>
+            </tbody>
+          </table>
+          <div class="pager">
+            <button class="ghost" :disabled="histPage <= 1" @click="loadHistory(histPage - 1)">上一页</button>
+            第 {{ histPage }} / {{ Math.max(1, Math.ceil(histTotal / 15)) }} 页
+            <button class="ghost" :disabled="histPage >= Math.ceil(histTotal / 15)" @click="loadHistory(histPage + 1)">下一页</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 统计 -->
+      <div v-if="view === 'stats'">
+        <div class="kpis">
+          <div class="kpi"><div class="v">{{ stats.total }}</div><div class="l">累计检测</div></div>
+          <div class="kpi"><div class="v">{{ stats.today }}</div><div class="l">今日检测</div></div>
+          <div class="kpi"><div class="v" style="color:#f56c6c">{{ stats.warns }}</div><div class="l">预警条数</div></div>
+          <div class="kpi"><div class="v">{{ stats.deeps }}</div><div class="l">深查次数</div></div>
+        </div>
+        <div class="card"><h3>近 7 日检测量趋势</h3><div id="chartTrend" class="chart"></div></div>
+        <div class="card"><h3>结论分布</h3><div id="chartLabel" class="chart"></div></div>
+      </div>
+    </div>
+  </template>
+</div>
+<script>
+const { createApp, ref, nextTick } = Vue;
+createApp({
+  setup() {
+    // ---- 登录 ----
+    const user = ref(sessionStorage.getItem('eg_user') || '');
+    const role = ref(sessionStorage.getItem('eg_role') || '');
+    const loginForm = ref({ username: '', password: '' });
+    const loginErr = ref(''), loginBusy = ref(false);
+    async function doLogin() {
+      loginBusy.value = true; loginErr.value = '';
+      try {
+        const r = (await axios.post('/api/auth/login', loginForm.value, { timeout: 8000 })).data;
+        if (r.code !== 0) { loginErr.value = r.msg; return; }
+        user.value = r.data.username; role.value = r.data.role;
+        sessionStorage.setItem('eg_user', user.value); sessionStorage.setItem('eg_role', role.value);
+      } catch (e) { loginErr.value = '请求失败：' + e.message; }
+      finally { loginBusy.value = false; }
+    }
+    function offline() {
+      user.value = 'guest'; role.value = '';
+      sessionStorage.setItem('eg_user', 'guest');
+    }
+
+    // ---- 导航 ----
+    const menus = [
+      { key: 'screen', icon: '⚡', name: '动机初筛' },
+      { key: 'deep', icon: '🔍', name: '事实深查' },
+      { key: 'batch', icon: '📋', name: '批量检测' },
+      { key: 'history', icon: '🗄', name: '历史记录' },
+      { key: 'stats', icon: '📊', name: '统计页' },
+    ];
+    const view = ref('screen');
+    const apiOk = ref(true);
+    function onNav(k) {
+      view.value = k;
+      if (k === 'history') loadHistory(1);
+      if (k === 'stats') { loadStats(); }
+    }
+
+    // ---- 初筛 ----
+    const screenText = ref(''), screenBusy = ref(false), screenRes = ref(null);
+    async function runScreen() {
+      screenBusy.value = true; screenRes.value = null;
+      try {
+        const r = (await axios.post('/engine/screen', { text: screenText.value }, { timeout: 60000 })).data;
+        screenRes.value = r.ok ? r : { label_zh: '失败', confidence: '—', route: '', reason: r.error };
+      } catch (e) { screenRes.value = { label_zh: '失败', confidence: '—', route: '', reason: e.message }; apiOk.value = false; }
+      screenBusy.value = false;
+    }
+
+    // ---- 深查 ----
+    const deepText = ref(''), deepIdentity = ref(''), deepComment = ref(false);
+    const deepBusy = ref(false), deepRes = ref(null);
+    async function runDeep() {
+      deepBusy.value = true; deepRes.value = null;
+      try {
+        const r = (await axios.post('/engine/deep', {
+          text: deepText.value, claimed_identity: deepIdentity.value,
+          is_comment_section: deepComment.value,
+        }, { timeout: 300000 })).data;
+        deepRes.value = r.ok ? r : { final_verdict: { label: '失败', confidence: '—', summary: r.error } };
+      } catch (e) { deepRes.value = { final_verdict: { label: '失败', confidence: '—', summary: e.message } }; }
+      deepBusy.value = false;
+    }
+
+    // ---- 批量 ----
+    const batchText = ref(''), batchBusy = ref(false);
+    const batchRows = ref([]), batchTotal = ref(0), batchWarn = ref(0);
+    async function runBatch() {
+      batchBusy.value = true;
+      const texts = batchText.value.split('\n').map(s => s.trim()).filter(Boolean);
+      try {
+        const r = (await axios.post('/engine/batch', { texts, caller: 'batch' }, { timeout: 600000 })).data;
+        batchRows.value = r.rows || []; batchTotal.value = r.total || 0; batchWarn.value = r.warnCount || 0;
+      } catch (e) { alert('批量失败：' + e.message); }
+      batchBusy.value = false;
+    }
+    function loadFile(ev) {
+      const f = ev.target.files[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => { batchText.value = String(rd.result || '').slice(0, 20000); };
+      rd.readAsText(f, 'utf-8'); ev.target.value = '';
+    }
+    function exportCsv() {
+      const head = '文本,动机,置信度,预警,依据\n';
+      const body = batchRows.value.map(r =>
+        [JSON.stringify(r.text || ''), r.label_zh || '', r.confidence ?? '', r.warn ? '是' : '', JSON.stringify(r.reason || r.error || '')].join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\ufeff' + head + body], { type: 'text/csv' }));
+      a.download = 'batch-screen-' + Date.now() + '.csv'; a.click();
+    }
+
+    // ---- 历史 ----
+    const histRows = ref([]), histTotal = ref(0), histPage = ref(1);
+    const histKind = ref(''), histLabel = ref('');
+    const labelOptions = ['正常发言', '过激但真诚', '拱火引战', '钓鱼提问', '水军刷评', '反串黑', '无法判断',
+                          '确有其事', '夸大误导', '疑似造谣', '疑似反串', '证据不足'];
+    async function loadHistory(p) {
+      histPage.value = p;
+      const r = (await axios.get('/engine/history', {
+        params: { kind: histKind.value || undefined, label: histLabel.value || undefined, page: p, size: 15 },
+      })).data;
+      histRows.value = r.rows; histTotal.value = r.total;
+    }
+    function zhLabel(l) {
+      const m = { normal: '正常发言', hotblood: '过激但真诚', instigator: '拱火引战', baiter: '钓鱼提问',
+                  shill: '水军刷评', falseflag: '反串黑', unclear: '无法判断' };
+      return m[l] || l || '—';
+    }
+
+    // ---- 统计 ----
+    const stats = ref({ total: 0, today: 0, warns: 0, deeps: 0, trend: [], byLabel: [] });
+    async function loadStats() {
+      const r = (await axios.get('/engine/history/summary')).data;
+      stats.value = r;
+      await nextTick();
+      const t = echarts.init(document.getElementById('chartTrend'));
+      t.setOption({
+        tooltip: {}, grid: { left: 40, right: 20, top: 20, bottom: 28 },
+        xAxis: { type: 'category', data: r.trend.map(x => x.date) },
+        yAxis: { type: 'value', minInterval: 1 },
+        series: [{ type: 'line', smooth: true, areaStyle: {}, data: r.trend.map(x => x.count), itemStyle: { color: '#409eff' } }],
+      });
+      const l = echarts.init(document.getElementById('chartLabel'));
+      l.setOption({
+        tooltip: {}, grid: { left: 80, right: 30, top: 10, bottom: 28 },
+        xAxis: { type: 'value', minInterval: 1 },
+        yAxis: { type: 'category', data: r.byLabel.map(x => zhLabel(x.label)) },
+        series: [{ type: 'bar', data: r.byLabel.map(x => x.count), itemStyle: { color: '#2e5395' } }],
+      });
+    }
+
+    return { user, role, loginForm, loginErr, loginBusy, doLogin, offline,
+             menus, view, onNav, apiOk,
+             screenText, screenBusy, screenRes, runScreen,
+             deepText, deepIdentity, deepComment, deepBusy, deepRes, runDeep,
+             batchText, batchBusy, batchRows, batchTotal, batchWarn, runBatch, loadFile, exportCsv,
+             histRows, histTotal, histPage, histKind, histLabel, labelOptions, loadHistory, zhLabel,
+             stats };
+  },
+}).mount('#app');
+</script>
+</body>
+</html>
